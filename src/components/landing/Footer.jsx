@@ -1,4 +1,4 @@
-import logo from "../../assets/logo.png";
+import logo from "../../assets/logo_cropped.png";
 
 export default function Footer() {
   const cols = [
@@ -14,7 +14,11 @@ export default function Footer() {
       <div className="container-page py-16">
         <div className="grid lg:grid-cols-[1.4fr_repeat(3,1fr)] gap-12">
           <div>
-            <img src={logo} alt="HireSense AI" width={140} height={36} className="h-9 w-auto" />
+            <img 
+              src={logo} 
+              alt="HireSense AI" 
+              className="h-10 w-auto object-contain object-left" 
+            />
             <p className="mt-5 text-foreground/65 max-w-sm leading-relaxed">
               HireSense AI is the hiring intelligence platform for teams that want to screen
               smarter and hire fairer.

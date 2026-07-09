@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
-import logo from "../../assets/logo.png";
+import logo from "../../assets/logo_cropped.png";
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
@@ -20,7 +20,11 @@ export default function Navbar() {
     >
       <div className="container-page flex items-center justify-between h-18 py-4">
         <a href="#" className="flex items-center gap-2">
-          <img src={logo} alt="HireSense AI" width={140} height={36} className="h-9 w-auto" />
+          <img 
+            src={logo} 
+            alt="HireSense AI" 
+            className="h-14 w-auto object-contain object-left" 
+          />
         </a>
         <nav className="hidden md:flex items-center gap-1">
           {["Product", "Features", "How it works", "For recruiters", "Pricing"].map((l) => (
