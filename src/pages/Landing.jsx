@@ -133,7 +133,7 @@ function DashboardPreview() {
         </div>
         <div
           ref={ref}
-          className="card-soft overflow-hidden rounded-3xl will-change-transform"
+          className="card-soft overflow-hidden rounded-3xl will-change-transform mx-2 sm:mx-0 border border-border/50 shadow-2xl"
           style={{ transform: `translateY(${y}px)` }}
         >
           <img

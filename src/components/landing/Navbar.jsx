@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import logo from "../../assets/logo_cropped.png";
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const navigate = useNavigate();
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
     onScroll();
@@ -18,15 +20,15 @@ export default function Navbar() {
         scrolled ? "bg-background/85 backdrop-blur border-b border-border" : "bg-transparent"
       }`}
     >
-      <div className="container-page flex items-center justify-between h-18 py-4">
+      <div className="container-page flex items-center justify-between h-20 py-5">
         <a href="#" className="flex items-center gap-2">
           <img 
             src={logo} 
             alt="HireSense AI" 
-            className="h-14 w-auto object-contain object-left" 
+            className="h-16 w-auto object-contain object-left" 
           />
         </a>
-        <nav className="hidden md:flex items-center gap-1">
+        <nav className="hidden md:flex items-center gap-6">
           {["Product", "Features", "How it works", "For recruiters", "Pricing"].map((l) => (
             <a
               key={l}
@@ -37,9 +39,9 @@ export default function Navbar() {
             </a>
           ))}
         </nav>
-        <div className="hidden md:flex items-center gap-2">
-          <a href="#" className="btn-ghost text-sm">Sign in</a>
-          <a href="#cta" className="btn-primary text-sm">Request a demo</a>
+        <div className="hidden md:flex items-center gap-3">
+          <button onClick={() => navigate("/login")} className="btn-ghost text-sm">Sign in</button>
+          <button onClick={() => navigate("/register")} className="btn-primary text-sm">Request a demo</button>
         </div>
         <button
           className="md:hidden p-2 -mr-2 text-foreground"
@@ -62,7 +64,7 @@ export default function Navbar() {
                 {l}
               </a>
             ))}
-            <a href="#cta" className="btn-primary mt-2 justify-center">Request a demo</a>
+            <button onClick={() => navigate("/register")} className="btn-primary mt-4 justify-center w-full">Request a demo</button>
           </div>
         </div>
       )}
