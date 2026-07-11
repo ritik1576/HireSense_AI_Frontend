@@ -58,9 +58,9 @@ export default function Login() {
               Sign in to your account
             </h2>
             <p className="mt-2 text-sm text-foreground/70">
-              Or{' '}
+              Don't have an account?{' '}
               <Link to="/register" className="font-medium text-primary hover:text-primary/80 transition-colors">
-                request pilot access
+                Create account
               </Link>
             </p>
           </div>
@@ -163,6 +163,16 @@ export default function Login() {
                  <p className="mt-6 text-foreground/70 text-lg leading-relaxed max-w-md mx-auto">
                     Access parsed resumes, ranked candidates, and actionable match insights all in one intelligent interface.
                  </p>
+                 
+                 <div className="mt-12 bg-background/50 backdrop-blur-md rounded-2xl p-6 border border-border/50 shadow-sm max-w-sm w-full mx-auto text-left flex items-start gap-4 transform transition hover:-translate-y-1 hover:shadow-md duration-300">
+                    <div className="bg-primary/10 p-3 rounded-full text-primary shrink-0">
+                       <Sparkles size={20} />
+                    </div>
+                    <div>
+                       <h4 className="text-sm font-semibold text-foreground">AI Insight</h4>
+                       <p className="text-xs text-foreground/70 mt-1">Our models analyze over 50+ data points per resume to ensure the perfect candidate match for your roles.</p>
+                    </div>
+                 </div>
               </div>
            </div>
         </div>

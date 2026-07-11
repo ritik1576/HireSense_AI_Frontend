@@ -8,6 +8,9 @@ export default function Register() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [companyName, setCompanyName] = useState('');
+  const [companySize, setCompanySize] = useState('1-50');
+  const [industry, setIndustry] = useState('');
   const [roleName, setRoleName] = useState('RECRUITER');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -132,6 +135,69 @@ export default function Register() {
                 </div>
 
                 <div className="space-y-1">
+                  <label htmlFor="companyName" className="block text-sm font-medium text-foreground/90">
+                    Company Name
+                  </label>
+                  <div className="mt-2">
+                    <input
+                      id="companyName"
+                      name="companyName"
+                      type="text"
+                      required
+                      value={companyName}
+                      onChange={(e) => setCompanyName(e.target.value)}
+                      className="appearance-none block w-full px-4 py-3 border border-border rounded-xl shadow-sm placeholder-foreground/40 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-background text-foreground text-sm transition-all"
+                      placeholder="Acme Corp"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-1">
+                    <label htmlFor="companySize" className="block text-sm font-medium text-foreground/90">
+                      Company Size
+                    </label>
+                    <div className="mt-2 relative">
+                      <select
+                        id="companySize"
+                        name="companySize"
+                        value={companySize}
+                        onChange={(e) => setCompanySize(e.target.value)}
+                        className="appearance-none block w-full px-4 py-3 border border-border rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-background text-foreground text-sm transition-all"
+                      >
+                        <option value="1-50">1-50 employees</option>
+                        <option value="51-200">51-200 employees</option>
+                        <option value="201-1000">201-1000 employees</option>
+                        <option value="1000+">1000+ employees</option>
+                      </select>
+                      <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-foreground/60">
+                        <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div className="space-y-1">
+                    <label htmlFor="industry" className="block text-sm font-medium text-foreground/90">
+                      Industry
+                    </label>
+                    <div className="mt-2">
+                      <input
+                        id="industry"
+                        name="industry"
+                        type="text"
+                        required
+                        value={industry}
+                        onChange={(e) => setIndustry(e.target.value)}
+                        className="appearance-none block w-full px-4 py-3 border border-border rounded-xl shadow-sm placeholder-foreground/40 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-background text-foreground text-sm transition-all"
+                        placeholder="Technology"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="space-y-1">
                   <label htmlFor="role" className="block text-sm font-medium text-foreground/90">
                     Role
                   </label>
@@ -143,8 +209,9 @@ export default function Register() {
                       onChange={(e) => setRoleName(e.target.value)}
                       className="appearance-none block w-full px-4 py-3 border border-border rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-background text-foreground text-sm transition-all"
                     >
-                      <option value="RECRUITER">RECRUITER</option>
-                      <option value="ADMIN">ADMIN</option>
+                      <option value="RECRUITER">Recruiter</option>
+                      <option value="HIRING_MANAGER">Hiring Manager</option>
+                      <option value="ADMIN">Admin</option>
                     </select>
                     <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-foreground/60">
                       <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
