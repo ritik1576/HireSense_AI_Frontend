@@ -23,7 +23,24 @@ export default function Login() {
       
       if (token) {
         localStorage.setItem('accessToken', token);
-        navigate('/dashboard');
+        
+        // Save user information and role
+        const userData = response?.user || response?.data?.user;
+        if (userData) {
+          localStorage.setItem('user', JSON.stringify(userData));
+          const roleName = userData?.role?.name || userData?.role;
+          if (roleName) {
+            localStorage.setItem('userRole', roleName);
+          }
+        }
+        
+        // Redirect based on role
+        const userRole = localStorage.getItem('userRole');
+        if (userRole === 'CANDIDATE') {
+          navigate('/candidate-dashboard');
+        } else {
+          navigate('/dashboard');
+        }
       } else {
         // Fallback for debugging if structure doesn't precisely match
         if (response && response.user) {

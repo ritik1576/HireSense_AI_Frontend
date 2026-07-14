@@ -1,32 +1,89 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { 
   LayoutDashboard, Users, FileText, BrainCircuit, 
   Calendar, BarChart3, UserCircle, LogOut,
   Upload, Search, Plus, Sparkles, TrendingUp, Clock, Target, ArrowRight,
-  CheckCircle2, AlertTriangle, FileCheck
+  CheckCircle2, AlertTriangle, FileCheck, Activity
 } from 'lucide-react';
 import { getProfile } from '../services/authService';
+import { 
+  getDashboardStats, 
+  getDashboardPipeline, 
+  getRecentCandidates, 
+  getDashboardPerformance 
+} from '../services/dashboardService';
 import logo from '../assets/logo_cropped.png';
 
 export default function Dashboard() {
   const [user, setUser] = useState(null);
+  
+  // Dashboard states EXACTLY as requested
+  const [statsData, setStatsData] = useState({});
+  const [pipelineData, setPipelineData] = useState({});
+  const [candidateData, setCandidateData] = useState([]);
+  const [performanceData, setPerformanceData] = useState({});
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
   const navigate = useNavigate();
+  const fetchedRef = useRef(false);
 
   useEffect(() => {
-    const fetchUser = async () => {
+    if (fetchedRef.current) return;
+    fetchedRef.current = true;
+
+    let isMounted = true;
+    
+    const loadDashboardData = async () => {
       try {
-        const response = await getProfile();
-        setUser(response?.user || response?.data || response);
+        setLoading(true);
+        // Fetch user profile first
+        const userRes = await getProfile();
+        if (isMounted) setUser(userRes?.user || userRes?.data || userRes);
+
+        // Call all four APIs using Promise.all
+        const [statsRes, pipelineRes, candidatesRes, performanceRes] = await Promise.all([
+          getDashboardStats(),
+          getDashboardPipeline(),
+          getRecentCandidates(),
+          getDashboardPerformance()
+        ]);
+
+        if (isMounted) {
+          // Store responses separately
+          const parsedStats = statsRes?.data || {};
+          const parsedPipeline = pipelineRes?.data || {};
+          const parsedCandidates = candidatesRes?.data || [];
+          const parsedPerformance = performanceRes?.data || {};
+
+          setStatsData(parsedStats);
+          setPipelineData(parsedPipeline);
+          setCandidateData(parsedCandidates);
+          setPerformanceData(parsedPerformance);
+          
+          // Console logs for debugging
+          console.log("Dashboard Stats:", parsedStats);
+          console.log("Pipeline:", parsedPipeline);
+          console.log("Recent Candidates:", parsedCandidates);
+          console.log("Performance:", parsedPerformance);
+        }
       } catch (err) {
-        console.error("Failed to fetch user profile:", err);
-        navigate('/login');
+        console.error("Failed to fetch dashboard data:", err);
+        if (isMounted) {
+          if (err?.response?.status === 401) {
+            navigate('/login');
+          } else {
+            setError(err.message || "Failed to load dashboard data. Please try again.");
+          }
+        }
       } finally {
-        setLoading(false);
+        if (isMounted) setLoading(false);
       }
     };
-    fetchUser();
+
+    loadDashboardData();
+    return () => { isMounted = false; };
   }, [navigate]);
 
   const handleLogout = () => {
@@ -44,78 +101,34 @@ export default function Dashboard() {
     { name: 'Profile', icon: UserCircle, path: '/profile' },
   ];
 
+  // Stats cards bind
   const metrics = [
-    { label: 'Total Candidates', value: '1,248', icon: Users, trend: '+12%' },
-    { label: 'AI Screened', value: '1,120', icon: BrainCircuit, trend: '+40%' },
-    { label: 'Shortlisted', value: '342', icon: Target, trend: '+5%' },
-    { label: 'Avg AI Score', value: '88%', icon: Sparkles, trend: '+3%' },
-    { label: 'Time Saved', value: '140 hrs', icon: Clock, trend: '+18%' },
+    { label: 'Total Candidates', value: statsData.totalCandidates || '0', icon: Users, trend: '+0%' },
+    { label: 'Shortlisted', value: statsData.shortlistedCandidates || '0', icon: Target, trend: '+0%' },
+    { label: 'AI Accuracy', value: `${statsData.aiMatchAccuracy || 0}%`, icon: Sparkles, trend: '+0%' },
+    { label: 'Time Saved', value: `${statsData.timeSaved || 0} hrs`, icon: Clock, trend: '+0%' },
+    { label: 'Total Interviews', value: statsData.totalInterviews || '0', icon: Calendar, trend: '+0%' },
   ];
 
-  const pipeline = [
-    { stage: 'Resume Uploaded', count: 1248 },
-    { stage: 'AI Parsed', count: 1120 },
-    { stage: 'AI Match Generated', count: 950 },
-    { stage: 'Shortlisted', count: 342 },
-    { stage: 'Interview', count: 42 },
-    { stage: 'Offer', count: 15 },
-    { stage: 'Hired', count: 12 },
+  // Pipeline section bind
+  const pipelineStages = [
+    { stage: 'Applied', count: pipelineData.Applied || pipelineData.applied || 0 },
+    { stage: 'Screening', count: pipelineData.Screening || pipelineData.screening || 0 },
+    { stage: 'Shortlisted', count: pipelineData.Shortlisted || pipelineData.shortlisted || 0 },
+    { stage: 'Interview', count: pipelineData.Interview || pipelineData.interview || 0 },
+    { stage: 'Hired', count: pipelineData.Hired || pipelineData.hired || 0 },
   ];
 
-  const recentCandidates = [
-    { 
-      name: 'Eleanor Pena', role: 'Senior Product Designer', exp: '8 years', 
-      skillsMatch: '96%', aiScore: '98/100', resumeStatus: 'Parsed', biasRisk: 'Low' 
-    },
-    { 
-      name: 'Guy Hawkins', role: 'Frontend Engineer', exp: '5 years', 
-      skillsMatch: '92%', aiScore: '94/100', resumeStatus: 'Parsed', biasRisk: 'None' 
-    },
-    { 
-      name: 'Floyd Miles', role: 'Marketing Director', exp: '10 years', 
-      skillsMatch: '85%', aiScore: '89/100', resumeStatus: 'Reviewing', biasRisk: 'Flagged' 
-    },
-    { 
-      name: 'Jerome Bell', role: 'Backend Engineer', exp: '4 years', 
-      skillsMatch: '81%', aiScore: '85/100', resumeStatus: 'Parsed', biasRisk: 'None' 
-    },
-  ];
-
-  const topMatches = [
-    { 
-      name: 'Eleanor Pena', match: '98%', 
-      reason: 'Extensive experience in Figma design systems matching required role. Leadership background aligns perfectly.',
-      skills: ['Figma', 'UI/UX', 'Design Systems', 'Leadership']
-    },
-    { 
-      name: 'Leslie Alexander', match: '95%', 
-      reason: 'Strong React architecture skills and previous SaaS experience makes this a high-confidence match.',
-      skills: ['React', 'TypeScript', 'SaaS Architecture']
+  const getStatusBadge = (status) => {
+    if(!status) return null;
+    const lower = status.toLowerCase();
+    if(lower === 'shortlisted' || lower === 'hired') {
+      return <span className="flex w-fit items-center gap-1 text-emerald-600 text-xs font-medium bg-emerald-50 px-2 py-0.5 rounded-md"><CheckCircle2 size={12}/> {status}</span>;
     }
-  ];
-
-  const upcomingInterviews = [
-    { name: 'Guy Hawkins', role: 'Frontend Engineer', time: 'Today, 2:00 PM', type: 'Technical Round' },
-    { name: 'Eleanor Pena', role: 'Sr. Product Designer', time: 'Tomorrow, 10:30 AM', type: 'Portfolio Review' }
-  ];
-
-  const getBiasBadge = (risk) => {
-    switch (risk) {
-      case 'None':
-      case 'Low':
-        return <span className="flex items-center gap-1 text-emerald-600 text-xs font-medium"><CheckCircle2 size={12}/> {risk}</span>;
-      case 'Flagged':
-        return <span className="flex items-center gap-1 text-destructive text-xs font-medium"><AlertTriangle size={12}/> {risk}</span>;
-      default:
-        return null;
+    if(lower === 'rejected') {
+      return <span className="flex w-fit items-center gap-1 text-destructive text-xs font-medium bg-destructive/10 px-2 py-0.5 rounded-md"><AlertTriangle size={12}/> {status}</span>;
     }
-  };
-
-  const getResumeBadge = (status) => {
-    if(status === 'Parsed') {
-      return <span className="flex items-center gap-1 text-primary text-xs font-medium bg-primary/10 px-2 py-0.5 rounded-md"><FileCheck size={12}/> {status}</span>;
-    }
-    return <span className="flex items-center gap-1 text-foreground/60 text-xs font-medium bg-foreground/5 px-2 py-0.5 rounded-md"><FileText size={12}/> {status}</span>;
+    return <span className="flex w-fit items-center gap-1 text-primary text-xs font-medium bg-primary/10 px-2 py-0.5 rounded-md"><Activity size={12}/> {status}</span>;
   };
 
   if (loading) {
@@ -123,7 +136,19 @@ export default function Dashboard() {
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="flex flex-col items-center gap-4 fade-up">
           <Sparkles className="text-primary animate-pulse" size={32} />
-          <p className="text-foreground/70 font-medium tracking-wide">Loading workspace...</p>
+          <p className="text-foreground/70 font-medium tracking-wide">Loading dashboard data...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="flex flex-col items-center gap-4 text-destructive">
+          <AlertTriangle size={48} />
+          <p className="font-medium">{error}</p>
+          <button onClick={() => window.location.reload()} className="btn-primary mt-4 px-6 py-2 rounded-xl">Retry</button>
         </div>
       </div>
     );
@@ -231,41 +256,33 @@ export default function Dashboard() {
           <div className="grid xl:grid-cols-[1fr_380px] gap-8">
             <div className="space-y-8 fade-up" style={{ animationDelay: '100ms' }}>
               
-              {/* AI Matching Intelligence Card */}
+              {/* Performance Section */}
               <section className="card-soft rounded-3xl p-6 bg-gradient-to-br from-surface to-background border border-primary/10">
                 <div className="flex items-center justify-between mb-6">
                   <div className="flex items-center gap-3">
                     <div className="h-10 w-10 rounded-xl bg-accent/10 text-accent grid place-items-center">
-                      <BrainCircuit size={20} />
+                      <Activity size={20} />
                     </div>
                     <div>
-                      <h3 className="font-semibold text-lg text-primary">AI Matching Intelligence</h3>
-                      <p className="text-sm text-foreground/60">Top recommended candidates for open roles</p>
+                      <h3 className="font-semibold text-lg text-primary">System Performance</h3>
+                      <p className="text-sm text-foreground/60">Key metrics from the hiring process</p>
                     </div>
                   </div>
                 </div>
 
-                <div className="grid md:grid-cols-2 gap-4">
-                  {topMatches.map((candidate, idx) => (
-                    <div key={idx} className="bg-surface/50 rounded-2xl p-5 border border-border/50">
-                      <div className="flex justify-between items-start mb-3">
-                        <h4 className="font-semibold text-foreground">{candidate.name}</h4>
-                        <div className="flex items-center gap-1 text-accent bg-accent/10 px-2 py-1 rounded-md text-xs font-bold">
-                          <Sparkles size={12} /> {candidate.match} Match
-                        </div>
-                      </div>
-                      <p className="text-sm text-foreground/70 mb-4 leading-relaxed line-clamp-2">
-                        {candidate.reason}
-                      </p>
-                      <div className="flex flex-wrap gap-2">
-                        {candidate.skills.map(skill => (
-                          <span key={skill} className="px-2 py-1 bg-background text-foreground/60 text-xs font-medium rounded-md border border-border">
-                            {skill}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  ))}
+                <div className="grid md:grid-cols-3 gap-4">
+                  <div className="bg-surface/50 rounded-2xl p-5 border border-border/50">
+                    <p className="text-sm text-foreground/70 mb-1 font-medium">Avg Screening Time</p>
+                    <p className="text-2xl font-bold text-foreground">{performanceData.screeningTime || '0s'}</p>
+                  </div>
+                  <div className="bg-surface/50 rounded-2xl p-5 border border-border/50">
+                    <p className="text-sm text-foreground/70 mb-1 font-medium">Pass-Through Rate</p>
+                    <p className="text-2xl font-bold text-foreground">{performanceData.passThroughRate ? `${performanceData.passThroughRate}%` : '0%'}</p>
+                  </div>
+                  <div className="bg-surface/50 rounded-2xl p-5 border border-border/50">
+                    <p className="text-sm text-foreground/70 mb-1 font-medium">Bias Flags Detected</p>
+                    <p className="text-2xl font-bold text-destructive">{performanceData.biasFlagsDetected || 0}</p>
+                  </div>
                 </div>
               </section>
 
@@ -281,43 +298,44 @@ export default function Dashboard() {
                   <table className="w-full text-left text-sm whitespace-nowrap">
                     <thead className="bg-surface-strong/30 text-foreground/60 text-xs uppercase tracking-wider">
                       <tr>
-                        <th className="px-6 py-4 font-medium">Candidate</th>
-                        <th className="px-6 py-4 font-medium">Skills Match</th>
-                        <th className="px-6 py-4 font-medium">AI Score</th>
-                        <th className="px-6 py-4 font-medium">Resume</th>
-                        <th className="px-6 py-4 font-medium">Bias Risk</th>
-                        <th className="px-6 py-4 font-medium text-right">Action</th>
+                        <th className="px-6 py-4 font-medium">Candidate Name</th>
+                        <th className="px-6 py-4 font-medium">Job Role</th>
+                        <th className="px-6 py-4 font-medium">Experience</th>
+                        <th className="px-6 py-4 font-medium">Match Score</th>
+                        <th className="px-6 py-4 font-medium">Status</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-border/40">
-                      {recentCandidates.map((c, i) => (
-                        <tr key={i} className="hover:bg-surface-strong/20 transition-colors">
-                          <td className="px-6 py-4">
-                            <p className="font-semibold text-foreground">{c.name}</p>
-                            <p className="text-xs text-foreground/60 mt-0.5">{c.role} • {c.exp}</p>
-                          </td>
-                          <td className="px-6 py-4 text-foreground/80 font-medium">
-                            {c.skillsMatch}
-                          </td>
-                          <td className="px-6 py-4">
-                            <div className="flex items-center gap-2">
-                              <Sparkles size={14} className="text-primary" />
-                              <span className="font-semibold text-primary">{c.aiScore}</span>
-                            </div>
-                          </td>
-                          <td className="px-6 py-4">
-                            {getResumeBadge(c.resumeStatus)}
-                          </td>
-                          <td className="px-6 py-4">
-                            {getBiasBadge(c.biasRisk)}
-                          </td>
-                          <td className="px-6 py-4 text-right">
-                            <button className="text-sm font-medium text-primary hover:bg-primary/10 px-3 py-1.5 rounded-lg transition-colors border border-primary/20">
-                              Review
-                            </button>
+                      {candidateData && candidateData.length > 0 ? (
+                        candidateData.map((candidate) => (
+                          <tr key={candidate.candidateId || candidate.id || Math.random()} className="hover:bg-surface-strong/20 transition-colors">
+                            <td className="px-6 py-4 font-semibold text-foreground">
+                              {candidate.candidateName}
+                            </td>
+                            <td className="px-6 py-4 text-foreground/80">
+                              {candidate.jobRole}
+                            </td>
+                            <td className="px-6 py-4 text-foreground/80 font-medium">
+                              {candidate.experience ? `${candidate.experience} years` : '-'}
+                            </td>
+                            <td className="px-6 py-4">
+                              <div className="flex items-center gap-2">
+                                <Sparkles size={14} className="text-primary" />
+                                <span className="font-semibold text-primary">{candidate.matchScore}%</span>
+                              </div>
+                            </td>
+                            <td className="px-6 py-4">
+                              {getStatusBadge(candidate.status)}
+                            </td>
+                          </tr>
+                        ))
+                      ) : (
+                        <tr>
+                          <td colSpan="5" className="px-6 py-8 text-center text-foreground/50">
+                            No recent candidates found.
                           </td>
                         </tr>
-                      ))}
+                      )}
                     </tbody>
                   </table>
                 </div>
@@ -325,7 +343,7 @@ export default function Dashboard() {
 
             </div>
 
-            {/* Right Column: Pipeline & Interviews */}
+            {/* Right Column: Pipeline */}
             <div className="space-y-6 fade-up" style={{ animationDelay: '200ms' }}>
               
               {/* Pipeline */}
@@ -338,9 +356,9 @@ export default function Dashboard() {
                 </div>
                 
                 <div className="space-y-4">
-                  {pipeline.map((stage, i) => {
-                    // Logarithmic scale for better visual progression despite huge drop-offs
-                    const pct = Math.max(8, Math.log10(stage.count + 1) / Math.log10(1500) * 100);
+                  {pipelineStages.map((stage, i) => {
+                    const maxCount = Math.max(...pipelineStages.map(s => s.count), 1);
+                    const pct = Math.max(5, (stage.count / maxCount) * 100);
                     return (
                       <div key={i} className="space-y-2 group cursor-default">
                         <div className="flex justify-between text-sm items-center">
@@ -357,7 +375,6 @@ export default function Dashboard() {
                               i < 2 ? 'bg-foreground/20' : 
                               i < 4 ? 'bg-primary/40' : 
                               i < 5 ? 'bg-primary/70' : 
-                              i < 6 ? 'bg-accent/80' : 
                               'bg-primary'
                             }`}
                             style={{ width: `${pct}%` }}
@@ -366,40 +383,6 @@ export default function Dashboard() {
                       </div>
                     );
                   })}
-                </div>
-              </div>
-
-              {/* Upcoming Interviews Widget */}
-              <div className="card-soft rounded-3xl p-6 bg-background border border-border/50 shadow-lg">
-                <div className="flex items-center justify-between mb-5">
-                  <div className="flex items-center gap-2 text-primary">
-                    <Calendar size={18} />
-                    <h3 className="font-semibold text-foreground/90">Upcoming Interviews</h3>
-                  </div>
-                </div>
-                
-                <div className="space-y-4">
-                  {upcomingInterviews.map((interview, i) => (
-                    <div key={i} className="flex gap-4 p-4 rounded-2xl bg-surface/40 hover:bg-surface-strong/30 transition-colors border border-transparent hover:border-border/50">
-                      <div className="h-10 w-10 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0">
-                        <UserCircle size={20} />
-                      </div>
-                      <div>
-                        <p className="font-semibold text-foreground text-sm">{interview.name}</p>
-                        <p className="text-xs text-foreground/60">{interview.role}</p>
-                        <div className="flex items-center gap-2 mt-2">
-                          <span className="text-[10px] font-semibold tracking-wide uppercase bg-background px-2 py-1 rounded-md text-primary border border-border/50">
-                            {interview.time}
-                          </span>
-                          <span className="text-[10px] text-foreground/50">{interview.type}</span>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                  
-                  <button className="w-full py-3 mt-2 text-sm font-medium text-primary bg-primary/5 hover:bg-primary/10 rounded-xl transition-colors">
-                    View Full Schedule
-                  </button>
                 </div>
               </div>
               
