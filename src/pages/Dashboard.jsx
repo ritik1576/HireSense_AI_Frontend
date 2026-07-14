@@ -105,9 +105,10 @@ export default function Dashboard() {
   const metrics = [
     { label: 'Total Candidates', value: statsData.totalCandidates || '0', icon: Users, trend: '+0%' },
     { label: 'Shortlisted', value: statsData.shortlistedCandidates || '0', icon: Target, trend: '+0%' },
-    { label: 'AI Accuracy', value: `${statsData.aiMatchAccuracy || 0}%`, icon: Sparkles, trend: '+0%' },
-    { label: 'Time Saved', value: `${statsData.timeSaved || 0} hrs`, icon: Clock, trend: '+0%' },
+    { label: 'AI Accuracy', value: statsData.aiMatchAccuracy || '0', icon: Sparkles, trend: '+0%' },
+    { label: 'Time Saved', value: statsData.timeSaved || '0', icon: Clock, trend: '+0%' },
     { label: 'Total Interviews', value: statsData.totalInterviews || '0', icon: Calendar, trend: '+0%' },
+    { label: 'Total Hired', value: statsData.totalHired || '0', icon: CheckCircle2, trend: '+0%' },
   ];
 
   // Pipeline section bind
@@ -230,7 +231,7 @@ export default function Dashboard() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 lg:gap-6">
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 lg:gap-6">
               {metrics.map((m, i) => {
                 const Icon = m.icon;
                 return (
@@ -273,15 +274,15 @@ export default function Dashboard() {
                 <div className="grid md:grid-cols-3 gap-4">
                   <div className="bg-surface/50 rounded-2xl p-5 border border-border/50">
                     <p className="text-sm text-foreground/70 mb-1 font-medium">Avg Screening Time</p>
-                    <p className="text-2xl font-bold text-foreground">{performanceData.screeningTime || '0s'}</p>
+                    <p className="text-2xl font-bold text-foreground">{performanceData.screeningTime || '0'}</p>
                   </div>
                   <div className="bg-surface/50 rounded-2xl p-5 border border-border/50">
                     <p className="text-sm text-foreground/70 mb-1 font-medium">Pass-Through Rate</p>
-                    <p className="text-2xl font-bold text-foreground">{performanceData.passThroughRate ? `${performanceData.passThroughRate}%` : '0%'}</p>
+                    <p className="text-2xl font-bold text-foreground">{performanceData.passThroughRate || '0'}</p>
                   </div>
                   <div className="bg-surface/50 rounded-2xl p-5 border border-border/50">
                     <p className="text-sm text-foreground/70 mb-1 font-medium">Bias Flags Detected</p>
-                    <p className="text-2xl font-bold text-destructive">{performanceData.biasFlagsDetected || 0}</p>
+                    <p className="text-2xl font-bold text-destructive">{performanceData.biasFlagsDetected || '0'}</p>
                   </div>
                 </div>
               </section>
@@ -299,10 +300,11 @@ export default function Dashboard() {
                     <thead className="bg-surface-strong/30 text-foreground/60 text-xs uppercase tracking-wider">
                       <tr>
                         <th className="px-6 py-4 font-medium">Candidate Name</th>
-                        <th className="px-6 py-4 font-medium">Job Role</th>
+                        <th className="px-6 py-4 font-medium">Role</th>
                         <th className="px-6 py-4 font-medium">Experience</th>
                         <th className="px-6 py-4 font-medium">Match Score</th>
                         <th className="px-6 py-4 font-medium">Status</th>
+                        <th className="px-6 py-4 font-medium text-right">Action</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-border/40">
@@ -316,22 +318,27 @@ export default function Dashboard() {
                               {candidate.jobRole}
                             </td>
                             <td className="px-6 py-4 text-foreground/80 font-medium">
-                              {candidate.experience ? `${candidate.experience} years` : '-'}
+                              {candidate.experience || '-'}
                             </td>
                             <td className="px-6 py-4">
                               <div className="flex items-center gap-2">
                                 <Sparkles size={14} className="text-primary" />
-                                <span className="font-semibold text-primary">{candidate.matchScore}%</span>
+                                <span className="font-semibold text-primary">{candidate.matchScore || '-'}</span>
                               </div>
                             </td>
                             <td className="px-6 py-4">
                               {getStatusBadge(candidate.status)}
                             </td>
+                            <td className="px-6 py-4 text-right">
+                              <button className="text-primary hover:text-primary/80 font-medium text-sm transition-colors border border-primary/20 bg-primary/5 px-3 py-1.5 rounded-lg hover:bg-primary/10">
+                                View
+                              </button>
+                            </td>
                           </tr>
                         ))
                       ) : (
                         <tr>
-                          <td colSpan="5" className="px-6 py-8 text-center text-foreground/50">
+                          <td colSpan="6" className="px-6 py-8 text-center text-foreground/50">
                             No recent candidates found.
                           </td>
                         </tr>
