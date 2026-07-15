@@ -93,12 +93,12 @@ export default function Dashboard() {
 
   const navItems = [
     { name: 'Dashboard', icon: LayoutDashboard, path: '/dashboard', active: true },
-    { name: 'Candidates', icon: Users, path: '/candidates' },
-    { name: 'Resume Screening', icon: FileText, path: '/resume-upload' },
-    { name: 'AI Matching', icon: BrainCircuit, path: '#' },
-    { name: 'Interviews', icon: Calendar, path: '#' },
-    { name: 'Analytics', icon: BarChart3, path: '#' },
-    { name: 'Profile', icon: UserCircle, path: '/profile' },
+    { name: 'Candidates', icon: Users, path: '/recruiter/candidates' },
+    { name: 'Resume Screening', icon: FileText, path: '/recruiter/resume-screening' },
+    { name: 'AI Matching', icon: BrainCircuit, path: '/recruiter/ai-matching' },
+    { name: 'Interviews', icon: Calendar, path: '/recruiter/interviews' },
+    { name: 'Analytics', icon: BarChart3, path: '/recruiter/analytics' },
+    { name: 'Profile', icon: UserCircle, path: '/recruiter/profile' },
   ];
 
   // Stats cards bind
