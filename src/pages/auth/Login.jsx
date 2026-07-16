@@ -17,11 +17,15 @@ export default function Login() {
     setError(null);
     try {
       const response = await loginUser({ email, password });
+      console.log("LOGIN RESPONSE", response);
       
       const apiData = response?.data || response;
       const token = apiData?.accessToken;
       const refreshToken = apiData?.refreshToken;
       const userData = apiData?.user;
+
+      console.log("ACCESS TOKEN", token);
+      console.log("USER", userData);
       
       if (token) {
         localStorage.setItem('accessToken', token);
@@ -55,8 +59,9 @@ export default function Login() {
         }
       }
     } catch (err) {
+      console.error("LOGIN CATCH ERROR", err);
       setError(
-        err.response?.data?.message || err.response?.data?.error || 'Failed to login. Please check your credentials.'
+        err.response?.data?.message || err.response?.data?.error || err.message || 'Failed to login.'
       );
     } finally {
       setLoading(false);
