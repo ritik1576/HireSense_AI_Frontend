@@ -1,7 +1,9 @@
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import Landing from './pages/Landing';
-import Login from './pages/Login';
-import Register from './pages/Register';
+import Login from './pages/auth/Login';
+import Register from './pages/auth/Register';
+import RecruiterRegister from './pages/auth/RecruiterRegister';
+import CandidateRegister from './pages/auth/CandidateRegister';
 import Dashboard from './pages/Dashboard';
 import Candidates from './pages/Candidates';
 import ResumeUpload from './pages/ResumeUpload';
@@ -34,6 +36,8 @@ function App() {
         <Route path="/" element={<Landing />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/register/recruiter" element={<RecruiterRegister />} />
+        <Route path="/register/candidate" element={<CandidateRegister />} />
         
         <Route path="/dashboard" element={
           <ProtectedRoute allowedRoles={['ADMIN', 'RECRUITER']}>

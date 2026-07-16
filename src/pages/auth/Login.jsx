@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { loginUser } from '../services/authService';
-import logo from '../assets/logo_cropped.png';
+import { loginUser } from '../../services/authService';
+import logo from '../../assets/logo_cropped.png';
 import { ArrowRight, Sparkles } from 'lucide-react';
 
 export default function Login() {
@@ -18,13 +18,15 @@ export default function Login() {
     try {
       const response = await loginUser({ email, password });
       
-      // Attempt to find accessToken based on standard response formats
       const token = response?.accessToken || response?.data?.accessToken || response?.data?.data?.accessToken || response?.data?.token;
+      const refreshToken = response?.refreshToken || response?.data?.refreshToken || response?.data?.data?.refreshToken || response?.data?.refreshToken;
       
       if (token) {
         localStorage.setItem('accessToken', token);
+        if (refreshToken) {
+          localStorage.setItem('refreshToken', refreshToken);
+        }
         
-        // Save user information and role
         const userData = response?.user || response?.data?.user;
         if (userData) {
           localStorage.setItem('user', JSON.stringify(userData));
@@ -34,7 +36,6 @@ export default function Login() {
           }
         }
         
-        // Redirect based on role
         const userRole = localStorage.getItem('userRole');
         if (userRole === 'CANDIDATE') {
           navigate('/candidate-dashboard');
@@ -42,7 +43,6 @@ export default function Login() {
           navigate('/dashboard');
         }
       } else {
-        // Fallback for debugging if structure doesn't precisely match
         if (response && response.user) {
            navigate('/dashboard');
         } else {
@@ -189,7 +189,7 @@ export default function Login() {
                        <h4 className="text-sm font-semibold text-foreground">AI Insight</h4>
                        <p className="text-xs text-foreground/70 mt-1">Our models analyze over 50+ data points per resume to ensure the perfect candidate match for your roles.</p>
                     </div>
-                 </div>
+                  </div>
               </div>
            </div>
         </div>

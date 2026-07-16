@@ -4,6 +4,20 @@ const api = axios.create({
   baseURL: 'http://localhost:3000/api',
 });
 
+let isRefreshing = false;
+let failedQueue = [];
+
+const processQueue = (error, token = null) => {
+  failedQueue.forEach((prom) => {
+    if (error) {
+      prom.reject(error);
+    } else {
+      prom.resolve(token);
+    }
+  });
+  failedQueue = [];
+};
+
 // Request interceptor to attach JWT access token
 api.interceptors.request.use(
   (config) => {
@@ -18,15 +32,77 @@ api.interceptors.request.use(
   }
 );
 
-// Response interceptor for error handling
+// Response interceptor for error handling and refresh token
 api.interceptors.response.use(
   (response) => response,
-  (error) => {
+  async (error) => {
+    const originalRequest = error.config;
     console.error('API Error:', error.response?.data || error.message);
-    if (error.response && error.response.status === 401) {
-      localStorage.removeItem('accessToken');
-      if (window.location.pathname !== '/') {
-        window.location.href = '/';
+    
+    if (error.response && error.response.status === 401 && !originalRequest._retry) {
+      // Don't refresh if the request was to refresh-token, login, or register
+      if (
+        originalRequest.url.includes('/auth/refresh-token') || 
+        originalRequest.url.includes('/auth/login') || 
+        originalRequest.url.includes('/auth/register')
+      ) {
+        localStorage.removeItem('accessToken');
+        localStorage.removeItem('refreshToken');
+        localStorage.removeItem('user');
+        localStorage.removeItem('userRole');
+        return Promise.reject(error);
+      }
+
+      if (isRefreshing) {
+        return new Promise((resolve, reject) => {
+          failedQueue.push({ resolve, reject });
+        })
+          .then((token) => {
+            originalRequest.headers['Authorization'] = 'Bearer ' + token;
+            return api(originalRequest);
+          })
+          .catch((err) => {
+            return Promise.reject(err);
+          });
+      }
+
+      originalRequest._retry = true;
+      isRefreshing = true;
+
+      const refreshToken = localStorage.getItem('refreshToken');
+      if (refreshToken) {
+        try {
+          // Use plain axios instance to avoid looping on 401
+          const response = await axios.post('http://localhost:3000/api/auth/refresh-token', { refreshToken });
+          const newAccessToken = response?.data?.data?.accessToken || response?.data?.accessToken;
+          if (newAccessToken) {
+            localStorage.setItem('accessToken', newAccessToken);
+            api.defaults.headers.common['Authorization'] = 'Bearer ' + newAccessToken;
+            originalRequest.headers['Authorization'] = 'Bearer ' + newAccessToken;
+            processQueue(null, newAccessToken);
+            return api(originalRequest);
+          }
+        } catch (refreshError) {
+          processQueue(refreshError, null);
+          localStorage.removeItem('accessToken');
+          localStorage.removeItem('refreshToken');
+          localStorage.removeItem('user');
+          localStorage.removeItem('userRole');
+          if (window.location.pathname !== '/login') {
+            window.location.href = '/login';
+          }
+          return Promise.reject(refreshError);
+        } finally {
+          isRefreshing = false;
+        }
+      } else {
+        localStorage.removeItem('accessToken');
+        localStorage.removeItem('refreshToken');
+        localStorage.removeItem('user');
+        localStorage.removeItem('userRole');
+        if (window.location.pathname !== '/login') {
+          window.location.href = '/login';
+        }
       }
     }
     return Promise.reject(error);
