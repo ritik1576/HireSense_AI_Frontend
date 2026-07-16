@@ -6,7 +6,7 @@ import {
   Upload, Search, Plus, Sparkles, TrendingUp, Clock, Target, ArrowRight,
   CheckCircle2, AlertTriangle, FileCheck, Activity
 } from 'lucide-react';
-import { getProfile } from '../services/authService';
+import { getProfile, logoutUser } from '../services/authService';
 import { 
   getDashboardStats, 
   getDashboardPipeline, 
@@ -86,8 +86,8 @@ export default function Dashboard() {
     return () => { isMounted = false; };
   }, [navigate]);
 
-  const handleLogout = () => {
-    localStorage.removeItem('accessToken');
+  const handleLogout = async () => {
+    await logoutUser();
     navigate('/login');
   };
 

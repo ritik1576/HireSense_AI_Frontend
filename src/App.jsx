@@ -11,6 +11,7 @@ import Profile from './pages/Profile';
 import ProtectedRoute from './components/ProtectedRoute';
 import RoleProtectedRoute from './components/RoleProtectedRoute';
 import Unauthorized from './pages/auth/Unauthorized';
+import ChangePassword from './pages/auth/ChangePassword';
 import './App.css';
 
 import RecruiterCandidates from './pages/recruiter/Candidates';
@@ -21,15 +22,7 @@ import RecruiterInterviews from './pages/recruiter/Interviews';
 import RecruiterAnalytics from './pages/recruiter/Analytics';
 import RecruiterProfile from './pages/recruiter/Profile';
 
-// Basic Candidate Dashboard placeholder
-function CandidateDashboard() {
-  return (
-    <div className="min-h-screen bg-background flex flex-col items-center justify-center p-8 text-center">
-      <h1 className="text-3xl text-primary font-semibold mb-4">Candidate Dashboard</h1>
-      <p className="text-foreground/70">Welcome to your dashboard. Your applications will appear here.</p>
-    </div>
-  );
-}
+import CandidateDashboard from './pages/candidate/Dashboard';
 
 // Basic Admin Dashboard placeholder
 function AdminDashboard() {
@@ -89,6 +82,11 @@ function App() {
         <Route path="/profile" element={
           <ProtectedRoute>
             <Profile />
+          </ProtectedRoute>
+        } />
+        <Route path="/profile/change-password" element={
+          <ProtectedRoute>
+            <ChangePassword />
           </ProtectedRoute>
         } />
 

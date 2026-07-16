@@ -4,7 +4,7 @@ import {
   LayoutDashboard, Users, FileText, BrainCircuit, 
   Calendar, BarChart3, UserCircle, LogOut 
 } from 'lucide-react';
-import { getProfile } from '../../services/authService';
+import { getProfile, logoutUser } from '../../services/authService';
 import logo from '../../assets/logo_cropped.png';
 
 export default function RecruiterLayout({ children }) {
@@ -28,8 +28,8 @@ export default function RecruiterLayout({ children }) {
     return () => { isMounted = false; };
   }, [navigate]);
 
-  const handleLogout = () => {
-    localStorage.removeItem('accessToken');
+  const handleLogout = async () => {
+    await logoutUser();
     navigate('/login');
   };
 

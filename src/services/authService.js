@@ -55,3 +55,16 @@ export const logoutUser = async () => {
     localStorage.removeItem('userRole');
   }
 };
+
+export const changePassword = async (data) => {
+  console.log('CHANGE PASSWORD REQUEST - Endpoint: /auth/change-password\nPayload:', data);
+  try {
+    const response = await api.post('/auth/change-password', data);
+    console.log('CHANGE PASSWORD RESPONSE:\n', response.data);
+    return response.data;
+  } catch (error) {
+    console.error('CHANGE PASSWORD ERROR:\n', error.message);
+    console.error('CHANGE PASSWORD ERROR RESPONSE:\n', error.response?.data);
+    throw error;
+  }
+};
