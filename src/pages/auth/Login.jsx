@@ -18,8 +18,10 @@ export default function Login() {
     try {
       const response = await loginUser({ email, password });
       
-      const token = response?.accessToken || response?.data?.accessToken || response?.data?.data?.accessToken || response?.data?.token;
-      const refreshToken = response?.refreshToken || response?.data?.refreshToken || response?.data?.data?.refreshToken || response?.data?.refreshToken;
+      const apiData = response?.data || response;
+      const token = apiData?.accessToken;
+      const refreshToken = apiData?.refreshToken;
+      const userData = apiData?.user;
       
       if (token) {
         localStorage.setItem('accessToken', token);
@@ -27,7 +29,6 @@ export default function Login() {
           localStorage.setItem('refreshToken', refreshToken);
         }
         
-        const userData = response?.user || response?.data?.user;
         if (userData) {
           localStorage.setItem('user', JSON.stringify(userData));
           const roleName = userData?.role?.name || userData?.role;
@@ -36,14 +37,18 @@ export default function Login() {
           }
         }
         
-        const userRole = localStorage.getItem('userRole');
+        const userRole = userData?.role?.name || userData?.role || localStorage.getItem('userRole');
         if (userRole === 'CANDIDATE') {
-          navigate('/candidate-dashboard');
+          navigate('/candidate/dashboard');
+        } else if (userRole === 'ADMIN') {
+          navigate('/admin/dashboard');
+        } else if (userRole === 'RECRUITER') {
+          navigate('/dashboard');
         } else {
           navigate('/dashboard');
         }
       } else {
-        if (response && response.user) {
+        if (userData) {
            navigate('/dashboard');
         } else {
            setError("Invalid response from server. Missing access token.");
