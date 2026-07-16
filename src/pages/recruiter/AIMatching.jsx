@@ -1,5 +1,5 @@
 import React from 'react';
-import RecruiterLayout from '../../components/layout/RecruiterLayout';
+import RecruiterLayout from '../../layouts/RecruiterLayout';
 import { BrainCircuit, Settings, Target } from 'lucide-react';
 
 export default function AIMatching() {

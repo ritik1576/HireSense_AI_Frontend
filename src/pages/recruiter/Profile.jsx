@@ -1,5 +1,5 @@
 import React from 'react';
-import RecruiterLayout from '../../components/layout/RecruiterLayout';
+import RecruiterLayout from '../../layouts/RecruiterLayout';
 import { UserCircle, Mail, Briefcase, Key } from 'lucide-react';
 
 export default function Profile() {

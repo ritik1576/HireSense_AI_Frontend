@@ -16,6 +16,8 @@ export default function Login() {
     setLoading(true);
     setError(null);
     try {
+      console.log("EMAIL:", email);
+      console.log("PASSWORD:", password);
       const response = await loginUser({ email, password });
       console.log("LOGIN RESPONSE", response);
       

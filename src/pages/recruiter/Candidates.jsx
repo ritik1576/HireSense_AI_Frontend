@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import RecruiterLayout from '../../components/layout/RecruiterLayout';
+import RecruiterLayout from '../../layouts/RecruiterLayout';
 import { 
   Users, Search, Plus, Filter, Target, Calendar, CheckCircle2, 
   MoreVertical, FileText, ChevronLeft, ChevronRight, X, Sparkles, UserCircle

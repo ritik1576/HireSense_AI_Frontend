@@ -1,13 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, Link, useLocation } from 'react-router-dom';
 import { 
-  LayoutDashboard, Users, FileText, BrainCircuit, 
-  Calendar, BarChart3, UserCircle, LogOut 
+  LayoutDashboard, FileText, BrainCircuit, Calendar, 
+  UserCircle, LogOut, Upload, Sparkles, Briefcase, Bell, Settings
 } from 'lucide-react';
-import { getProfile, logoutUser } from '../../services/authService';
-import logo from '../../assets/logo_cropped.png';
+import { getProfile, logoutUser } from '../services/authService';
+import logo from '../assets/logo_cropped.png';
 
-export default function RecruiterLayout({ children }) {
+export default function CandidateLayout({ children }) {
   const [user, setUser] = useState(null);
   const navigate = useNavigate();
   const location = useLocation();
@@ -34,13 +34,15 @@ export default function RecruiterLayout({ children }) {
   };
 
   const navItems = [
-    { name: 'Dashboard', icon: LayoutDashboard, path: '/dashboard' },
-    { name: 'Candidates', icon: Users, path: '/recruiter/candidates' },
-    { name: 'Resume Screening', icon: FileText, path: '/recruiter/resume-screening' },
-    { name: 'AI Matching', icon: BrainCircuit, path: '/recruiter/ai-matching' },
-    { name: 'Interviews', icon: Calendar, path: '/recruiter/interviews' },
-    { name: 'Analytics', icon: BarChart3, path: '/recruiter/analytics' },
-    { name: 'Profile', icon: UserCircle, path: '/recruiter/profile' },
+    { name: 'Dashboard', icon: LayoutDashboard, path: '/candidate/dashboard' },
+    { name: 'My Profile', icon: UserCircle, path: '/candidate/my-profile' },
+    { name: 'Upload Resume', icon: Upload, path: '/candidate/upload-resume' },
+    { name: 'Resume Analysis', icon: FileText, path: '/candidate/resume-analysis' },
+    { name: 'Applied Jobs', icon: Briefcase, path: '/candidate/applied-jobs' },
+    { name: 'Saved Jobs', icon: Sparkles, path: '/candidate/saved-jobs' },
+    { name: 'Interview Schedule', icon: Calendar, path: '/candidate/interview-schedule' },
+    { name: 'Notifications', icon: Bell, path: '/candidate/notifications' },
+    { name: 'Settings', icon: Settings, path: '/candidate/settings' },
   ];
 
   return (
@@ -53,7 +55,7 @@ export default function RecruiterLayout({ children }) {
         <div className="flex-1 px-4 py-4 space-y-1 overflow-y-auto">
           {navItems.map((item) => {
             const Icon = item.icon;
-            const isActive = location.pathname === item.path || (item.path !== '/dashboard' && location.pathname.startsWith(item.path));
+            const isActive = location.pathname === item.path || (item.path !== '/candidate/dashboard' && location.pathname.startsWith(item.path));
             return (
               <Link
                 key={item.name}
@@ -86,17 +88,16 @@ export default function RecruiterLayout({ children }) {
         {/* Top Header */}
         <header className="sticky top-0 z-20 bg-background/80 backdrop-blur-md border-b border-border/60 px-8 py-4 flex items-center justify-between">
           <div className="flex-1" id="header-left">
-            {/* Pages can use a portal or we can just leave this simple */}
-            <h1 className="font-display text-2xl text-primary font-semibold">
-              HireSense AI
+            <h1 className="font-display text-2xl text-accent font-semibold">
+              Candidate Space
             </h1>
           </div>
           <div className="flex items-center gap-4">
             <div className="text-right hidden sm:block">
-              <p className="text-sm font-semibold text-foreground">{user?.email || 'Recruiter'}</p>
-              <p className="text-xs text-foreground/50 uppercase tracking-widest">{user?.role || user?.roleName || 'Recruiter'}</p>
+              <p className="text-sm font-semibold text-foreground">{user?.email || 'Candidate'}</p>
+              <p className="text-xs text-foreground/50 uppercase tracking-widest">{user?.role || user?.roleName || 'Candidate'}</p>
             </div>
-            <div className="h-10 w-10 rounded-full bg-primary/10 text-primary flex items-center justify-center border border-primary/20">
+            <div className="h-10 w-10 rounded-full bg-accent/10 text-accent flex items-center justify-center border border-accent/20">
               <UserCircle size={24} />
             </div>
           </div>

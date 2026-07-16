@@ -1,6 +1,6 @@
 import React from 'react';
 import { useParams, Link } from 'react-router-dom';
-import RecruiterLayout from '../../components/layout/RecruiterLayout';
+import RecruiterLayout from '../../layouts/RecruiterLayout';
 import { 
   UserCircle, Mail, Phone, MapPin, Briefcase, Download, 
   CheckCircle2, XCircle, Calendar, Sparkles, BrainCircuit,

@@ -22,22 +22,40 @@ const processQueue = (error, token = null) => {
 api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem('accessToken');
-    if (token) {
+    // Do NOT attach Authorization header for login or register endpoints
+    if (token && !config.url.includes('/auth/login') && !config.url.includes('/auth/register')) {
       config.headers.Authorization = `Bearer ${token}`;
     }
+    console.log("AXIOS REQUEST:", {
+      url: config.url,
+      method: config.method,
+      headers: config.headers,
+      data: config.data
+    });
     return config;
   },
   (error) => {
+    console.error("AXIOS REQUEST ERROR:", error);
     return Promise.reject(error);
   }
 );
 
 // Response interceptor for error handling and refresh token
 api.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    console.log("AXIOS RESPONSE SUCCESS:", {
+      status: response.status,
+      data: response.data
+    });
+    return response;
+  },
   async (error) => {
     const originalRequest = error.config;
-    console.error('API Error:', error.response?.data || error.message);
+    console.error("AXIOS RESPONSE ERROR:", {
+      status: error.response?.status,
+      data: error.response?.data,
+      message: error.message
+    });
     
     if (error.response && error.response.status === 401 && !originalRequest._retry) {
       // Don't refresh if the request was to refresh-token, login, or register

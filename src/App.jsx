@@ -14,6 +14,7 @@ import Unauthorized from './pages/auth/Unauthorized';
 import ChangePassword from './pages/auth/ChangePassword';
 import './App.css';
 
+// Recruiter Pages
 import RecruiterCandidates from './pages/recruiter/Candidates';
 import RecruiterCandidateDetails from './pages/recruiter/CandidateDetails';
 import RecruiterResumeScreening from './pages/recruiter/ResumeScreening';
@@ -21,8 +22,20 @@ import RecruiterAIMatching from './pages/recruiter/AIMatching';
 import RecruiterInterviews from './pages/recruiter/Interviews';
 import RecruiterAnalytics from './pages/recruiter/Analytics';
 import RecruiterProfile from './pages/recruiter/Profile';
+import RecruiterJobs from './pages/recruiter/Jobs';
+import RecruiterCompanyProfile from './pages/recruiter/CompanyProfile';
+import RecruiterSettings from './pages/recruiter/Settings';
 
+// Candidate Pages
 import CandidateDashboard from './pages/candidate/Dashboard';
+import CandidateMyProfile from './pages/candidate/MyProfile';
+import CandidateUploadResume from './pages/candidate/UploadResume';
+import CandidateResumeAnalysis from './pages/candidate/ResumeAnalysis';
+import CandidateAppliedJobs from './pages/candidate/AppliedJobs';
+import CandidateSavedJobs from './pages/candidate/SavedJobs';
+import CandidateInterviewSchedule from './pages/candidate/InterviewSchedule';
+import CandidateNotifications from './pages/candidate/Notifications';
+import CandidateSettings from './pages/candidate/Settings';
 
 // Basic Admin Dashboard placeholder
 function AdminDashboard() {
@@ -111,6 +124,11 @@ function App() {
             <RecruiterAIMatching />
           </RoleProtectedRoute>
         } />
+        <Route path="/recruiter/jobs" element={
+          <RoleProtectedRoute allowedRoles={['ADMIN', 'RECRUITER']}>
+            <RecruiterJobs />
+          </RoleProtectedRoute>
+        } />
         <Route path="/recruiter/interviews" element={
           <RoleProtectedRoute allowedRoles={['ADMIN', 'RECRUITER']}>
             <RecruiterInterviews />
@@ -121,9 +139,61 @@ function App() {
             <RecruiterAnalytics />
           </RoleProtectedRoute>
         } />
+        <Route path="/recruiter/company-profile" element={
+          <RoleProtectedRoute allowedRoles={['ADMIN', 'RECRUITER']}>
+            <RecruiterCompanyProfile />
+          </RoleProtectedRoute>
+        } />
         <Route path="/recruiter/profile" element={
           <RoleProtectedRoute allowedRoles={['ADMIN', 'RECRUITER']}>
             <RecruiterProfile />
+          </RoleProtectedRoute>
+        } />
+        <Route path="/recruiter/settings" element={
+          <RoleProtectedRoute allowedRoles={['ADMIN', 'RECRUITER']}>
+            <RecruiterSettings />
+          </RoleProtectedRoute>
+        } />
+
+        {/* Candidate Routes */}
+        <Route path="/candidate/my-profile" element={
+          <RoleProtectedRoute allowedRoles={['CANDIDATE']}>
+            <CandidateMyProfile />
+          </RoleProtectedRoute>
+        } />
+        <Route path="/candidate/upload-resume" element={
+          <RoleProtectedRoute allowedRoles={['CANDIDATE']}>
+            <CandidateUploadResume />
+          </RoleProtectedRoute>
+        } />
+        <Route path="/candidate/resume-analysis" element={
+          <RoleProtectedRoute allowedRoles={['CANDIDATE']}>
+            <CandidateResumeAnalysis />
+          </RoleProtectedRoute>
+        } />
+        <Route path="/candidate/applied-jobs" element={
+          <RoleProtectedRoute allowedRoles={['CANDIDATE']}>
+            <CandidateAppliedJobs />
+          </RoleProtectedRoute>
+        } />
+        <Route path="/candidate/saved-jobs" element={
+          <RoleProtectedRoute allowedRoles={['CANDIDATE']}>
+            <CandidateSavedJobs />
+          </RoleProtectedRoute>
+        } />
+        <Route path="/candidate/interview-schedule" element={
+          <RoleProtectedRoute allowedRoles={['CANDIDATE']}>
+            <CandidateInterviewSchedule />
+          </RoleProtectedRoute>
+        } />
+        <Route path="/candidate/notifications" element={
+          <RoleProtectedRoute allowedRoles={['CANDIDATE']}>
+            <CandidateNotifications />
+          </RoleProtectedRoute>
+        } />
+        <Route path="/candidate/settings" element={
+          <RoleProtectedRoute allowedRoles={['CANDIDATE']}>
+            <CandidateSettings />
           </RoleProtectedRoute>
         } />
       </Routes>
