@@ -35,7 +35,7 @@ export default function CandidateLayout({ children }) {
 
   const navItems = [
     { name: 'Dashboard', icon: LayoutDashboard, path: '/candidate/dashboard' },
-    { name: 'My Profile', icon: UserCircle, path: '/candidate/my-profile' },
+    { name: 'Profile', icon: UserCircle, path: '/candidate/profile' },
     { name: 'Upload Resume', icon: Upload, path: '/candidate/upload-resume' },
     { name: 'Resume Analysis', icon: FileText, path: '/candidate/resume-analysis' },
     { name: 'Applied Jobs', icon: Briefcase, path: '/candidate/applied-jobs' },

@@ -29,6 +29,7 @@ import RecruiterSettings from './pages/recruiter/Settings';
 // Candidate Pages
 import CandidateDashboard from './pages/candidate/Dashboard';
 import CandidateMyProfile from './pages/candidate/MyProfile';
+import CandidateProfile from './pages/candidate/Profile';
 import CandidateUploadResume from './pages/candidate/UploadResume';
 import CandidateResumeAnalysis from './pages/candidate/ResumeAnalysis';
 import CandidateAppliedJobs from './pages/candidate/AppliedJobs';
@@ -158,7 +159,12 @@ function App() {
         {/* Candidate Routes */}
         <Route path="/candidate/my-profile" element={
           <RoleProtectedRoute allowedRoles={['CANDIDATE']}>
-            <CandidateMyProfile />
+            <CandidateProfile />
+          </RoleProtectedRoute>
+        } />
+        <Route path="/candidate/profile" element={
+          <RoleProtectedRoute allowedRoles={['CANDIDATE']}>
+            <CandidateProfile />
           </RoleProtectedRoute>
         } />
         <Route path="/candidate/upload-resume" element={
