@@ -13,6 +13,19 @@ export const registerRecruiter = async (data) => {
   }
 };
 
+export const registerCandidate = async (payload) => {
+  console.log("REGISTER PAYLOAD", payload);
+  try {
+    const response = await api.post('/auth/register/candidate', payload);
+    console.log("REGISTER RESPONSE", response.data);
+    return response.data;
+  } catch (error) {
+    console.error('REGISTER CANDIDATE ERROR:\n', error.message);
+    console.error('REGISTER CANDIDATE ERROR RESPONSE:\n', error.response?.data);
+    throw error;
+  }
+};
+
 export const loginUser = async (data) => {
   console.log('LOGIN REQUEST - Endpoint: /auth/login\nPayload:', data);
   try {
