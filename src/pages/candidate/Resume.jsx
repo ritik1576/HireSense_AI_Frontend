@@ -5,6 +5,7 @@ import PageHeader from '../../components/common/PageHeader';
 import ResumeUploader from '../../components/candidate/resume/ResumeUploader';
 import ResumeList from '../../components/candidate/resume/ResumeList';
 import { getMyResumes, deleteResume } from '../../services/resumeService';
+import { setLatestResumeId, getLatestResumeId, clearLatestResumeId, findNewestResumeId } from '../../utils/resumeUtils';
 import { AlertCircle, CheckCircle, FileText, RefreshCw } from 'lucide-react';
 
 export default function Resume() {
@@ -30,9 +31,12 @@ export default function Resume() {
 
       // Keep localStorage in sync — store the latest resume's ID
       if (list.length > 0) {
-        const latest = list[list.length - 1];
-        const latestId = latest._id || latest.id;
-        if (latestId) localStorage.setItem('latestResumeId', latestId);
+        const newestId = findNewestResumeId(list);
+        if (newestId) {
+          setLatestResumeId(newestId, 'updated');
+        }
+      } else {
+        clearLatestResumeId();
       }
     } catch (err) {
       console.error('[Resume] Fetch error:', err);
@@ -63,9 +67,14 @@ export default function Resume() {
       await deleteResume(resumeId);
       showToast('success', 'Resume deleted successfully.');
 
-      // If we just deleted the latest, clear it from localStorage
-      if (localStorage.getItem('latestResumeId') === String(resumeId)) {
-        localStorage.removeItem('latestResumeId');
+      const remainingResumes = resumes.filter(r => (r._id || r.id) !== resumeId);
+      if (remainingResumes.length > 0) {
+        const newestId = findNewestResumeId(remainingResumes);
+        if (newestId) {
+          setLatestResumeId(newestId, 'updated');
+        }
+      } else {
+        clearLatestResumeId();
       }
 
       fetchResumes();
@@ -79,7 +88,7 @@ export default function Resume() {
     uploaderRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
-  const latestResumeId = localStorage.getItem('latestResumeId');
+  const latestResumeId = getLatestResumeId();
 
   // ── Loading skeleton ────────────────────────────────
   if (loading) {

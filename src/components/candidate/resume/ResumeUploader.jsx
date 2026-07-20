@@ -2,6 +2,7 @@ import React, { useRef, useState, useCallback } from 'react';
 import { CloudUpload, Upload, AlertCircle } from 'lucide-react';
 import UploadProgress from './UploadProgress';
 import { uploadResume } from '../../../services/resumeService';
+import { setLatestResumeId } from '../../../utils/resumeUtils';
 
 const ALLOWED_TYPES = [
   'application/pdf',
@@ -62,7 +63,7 @@ export default function ResumeUploader({ onUploadSuccess, onUploadError }) {
       // Store latest resumeId in localStorage for future Job Apply
       const resumeId = result?._id || result?.id || result?.resumeId;
       if (resumeId) {
-        localStorage.setItem('latestResumeId', resumeId);
+        setLatestResumeId(resumeId, 'saved');
       }
 
       onUploadSuccess?.(result);
