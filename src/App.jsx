@@ -37,6 +37,7 @@ import CandidateSavedJobs from './pages/candidate/SavedJobs';
 import CandidateInterviewSchedule from './pages/candidate/InterviewSchedule';
 import CandidateNotifications from './pages/candidate/Notifications';
 import CandidateSettings from './pages/candidate/Settings';
+import CandidateResume from './pages/candidate/Resume';
 
 // Basic Admin Dashboard placeholder
 function AdminDashboard() {
@@ -170,6 +171,11 @@ function App() {
         <Route path="/candidate/upload-resume" element={
           <RoleProtectedRoute allowedRoles={['CANDIDATE']}>
             <CandidateUploadResume />
+          </RoleProtectedRoute>
+        } />
+        <Route path="/candidate/resume" element={
+          <RoleProtectedRoute allowedRoles={['CANDIDATE']}>
+            <CandidateResume />
           </RoleProtectedRoute>
         } />
         <Route path="/candidate/resume-analysis" element={
