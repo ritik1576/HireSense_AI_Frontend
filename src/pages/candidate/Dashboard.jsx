@@ -39,6 +39,7 @@ export default function CandidateDashboard() {
     { name: 'Recommended Jobs', icon: Sparkles, path: '/candidate/saved-jobs' },
     { name: 'Profile', icon: UserCircle, path: '/candidate/profile' },
     { name: 'Resume', icon: FileText, path: '/candidate/resume' },
+    { name: 'Jobs', icon: Briefcase, path: '/candidate/jobs' },
   ];
 
   // Dummy dashboard data for Candidate UI
