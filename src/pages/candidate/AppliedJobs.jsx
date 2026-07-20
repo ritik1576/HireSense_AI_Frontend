@@ -22,7 +22,7 @@ export default function AppliedJobs() {
       setLoading(true);
       setError(null);
       const data = await getAppliedJobs();
-      setApplications(Array.isArray(data) ? data : (data.jobs || data.applications || []));
+      setApplications(Array.isArray(data) ? data : (data.appliedJobs || data.jobs || data.applications || []));
     } catch (err) {
       setError(err.message || 'Failed to load applied jobs.');
     } finally {
@@ -44,29 +44,26 @@ export default function AppliedJobs() {
   // Frontend filtering logic
   const filteredAndSortedApps = useMemo(() => {
     let filtered = applications.filter(app => {
-      const job = app.Job || {};
-      
       // Search by job title or company
       if (searchTerm) {
         const term = searchTerm.toLowerCase();
-        const titleMatch = job.title?.toLowerCase().includes(term);
-        const company = job.company_name || job.Company?.name || job.Recruiter?.company_name || '';
-        const companyMatch = company.toLowerCase().includes(term);
+        const titleMatch = app.title?.toLowerCase().includes(term);
+        const companyMatch = app.company_name?.toLowerCase().includes(term);
         if (!titleMatch && !companyMatch) return false;
       }
 
-      // Filter by status
-      if (statusFilter !== 'ALL' && app.status !== statusFilter) {
+      // Filter by status (api returns application_status)
+      if (statusFilter !== 'ALL' && app.application_status !== statusFilter) {
         return false;
       }
 
       return true;
     });
 
-    // Sorting
+    // Sorting (api returns applied_at)
     filtered.sort((a, b) => {
-      const dateA = new Date(a.created_at || 0).getTime();
-      const dateB = new Date(b.created_at || 0).getTime();
+      const dateA = new Date(a.applied_at || 0).getTime();
+      const dateB = new Date(b.applied_at || 0).getTime();
       
       if (sortOrder === 'LATEST') {
         return dateB - dateA;

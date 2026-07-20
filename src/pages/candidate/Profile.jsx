@@ -17,6 +17,7 @@ import { AlertCircle, CheckCircle, UserCircle } from 'lucide-react';
 export default function Profile() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [isEditMode, setIsEditMode] = useState(false);
   const [originalData, setOriginalData] = useState({});
   const [formData, setFormData] = useState({
     firstName: '',
@@ -184,7 +185,14 @@ export default function Profile() {
   const handleReset = () => {
     setFormData(originalData);
     setErrors({});
+    setIsEditMode(false);
     showToast('success', 'Changes reset successfully.');
+  };
+
+  const handleCancel = () => {
+    setFormData(originalData);
+    setErrors({});
+    setIsEditMode(false);
   };
 
   const handleSave = async () => {
@@ -249,6 +257,7 @@ export default function Profile() {
         const formatted = mapBackendToFrontend(result);
         setOriginalData(formatted);
         setFormData(formatted);
+        setIsEditMode(false);
         showToast('success', 'Candidate profile saved successfully!');
       }
     } catch (err) {
@@ -356,6 +365,7 @@ export default function Profile() {
                   setFormData(blankProfile);
                   setOriginalData({});
                   setIsEmpty(false);
+                  setIsEditMode(true);
                 }}
                 className="btn-primary py-3 px-6 rounded-xl text-sm font-semibold flex items-center gap-2 cursor-pointer animate-pulse"
               >
@@ -376,12 +386,14 @@ export default function Profile() {
                   data={formData} 
                   errors={errors} 
                   onChange={handleFieldChange} 
+                  isEditMode={isEditMode}
                 />
 
                 <ProfessionalInformation 
                   data={formData} 
                   errors={errors} 
                   onChange={handleFieldChange} 
+                  isEditMode={isEditMode}
                 />
               </div>
 
@@ -391,6 +403,7 @@ export default function Profile() {
                   data={formData} 
                   errors={errors} 
                   onChange={handleFieldChange} 
+                  isEditMode={isEditMode}
                 />
 
                 {/* Floating/Bottom Action Component */}
@@ -400,6 +413,9 @@ export default function Profile() {
                   onReset={handleReset} 
                   isDirty={isDirty} 
                   isSaveDisabled={!!errors.phone || !isValidPhone(formData.phone)}
+                  isEditMode={isEditMode}
+                  onEdit={() => setIsEditMode(true)}
+                  onCancel={handleCancel}
                 />
               </div>
             </div>

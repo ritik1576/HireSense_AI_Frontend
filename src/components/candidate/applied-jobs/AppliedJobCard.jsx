@@ -6,25 +6,22 @@ import {
 } from 'lucide-react';
 
 export default function AppliedJobCard({ application }) {
-  // Application details
-  const { status, created_at, Job } = application;
-  const job = Job || {}; // Defensive
-
-  // Job details
+  // Flat API response structure
   const {
-    id: jobId,
+    application_id: id,
+    application_status: status,
+    applied_at: created_at,
+    job_id: jobId,
     title,
     employment_type,
     work_mode,
     location,
     salary_min,
     salary_max,
-    Company,
-    Recruiter,
     company_name
-  } = job;
+  } = application;
 
-  const displayCompanyName = company_name || Company?.name || Recruiter?.company_name || 'Confidential Company';
+  const displayCompanyName = company_name || 'Confidential Company';
 
   // Formatting helpers
   const formatSalary = (min, max) => {
@@ -111,7 +108,7 @@ export default function AppliedJobCard({ application }) {
       {/* Footer / Action */}
       <div className="pt-4 border-t border-border/30 mt-auto flex items-center justify-between">
         <span className="text-[10px] text-foreground/40 uppercase tracking-wide font-semibold">
-          App ID: #{application.id}
+          App ID: #{id}
         </span>
         {jobId && (
           <Link 

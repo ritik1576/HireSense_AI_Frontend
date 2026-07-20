@@ -1,6 +1,6 @@
 import React from 'react';
 
-export default function SkillsSection({ data, errors, onChange }) {
+export default function SkillsSection({ data, errors, onChange, isEditMode }) {
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     onChange(name, value);
@@ -22,8 +22,9 @@ export default function SkillsSection({ data, errors, onChange }) {
           rows={3}
           className={`w-full bg-surface-strong/30 border ${
             errors.skills ? 'border-destructive' : 'border-border/50'
-          } rounded-xl px-4 py-2.5 text-sm text-foreground focus:outline-none focus:border-primary/50 transition-colors resize-none`}
-          placeholder="e.g. Senior Frontend Developer | React, TypeScript, Tailwind CSS"
+          } rounded-xl px-4 py-3 text-sm text-foreground focus:outline-none focus:border-primary/50 transition-colors resize-none disabled:opacity-60 disabled:cursor-not-allowed`}
+          placeholder="e.g. React, Node.js, Python, Project Management"
+          disabled={!isEditMode}
         />
         {errors.skills && <p className="text-xs text-destructive">{errors.skills}</p>}
         <p className="text-[10px] text-foreground/40 leading-relaxed mt-1">

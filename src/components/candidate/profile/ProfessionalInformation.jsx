@@ -1,6 +1,6 @@
 import React from 'react';
 
-export default function ProfessionalInformation({ data, errors, onChange }) {
+export default function ProfessionalInformation({ data, errors, onChange, isEditMode }) {
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     onChange(name, value);
@@ -24,8 +24,9 @@ export default function ProfessionalInformation({ data, errors, onChange }) {
             onChange={handleInputChange}
             className={`w-full bg-surface-strong/30 border ${
               errors.highestQualification ? 'border-destructive' : 'border-border/50'
-            } rounded-xl px-4 py-2.5 text-sm text-foreground focus:outline-none focus:border-primary/50 transition-colors`}
+            } rounded-xl px-4 py-2.5 text-sm text-foreground focus:outline-none focus:border-primary/50 transition-colors disabled:opacity-60 disabled:cursor-not-allowed`}
             placeholder="e.g. Bachelor of Science in Computer Science"
+            disabled={!isEditMode}
           />
           {errors.highestQualification && <p className="text-xs text-destructive">{errors.highestQualification}</p>}
         </div>
@@ -41,8 +42,9 @@ export default function ProfessionalInformation({ data, errors, onChange }) {
               onChange={handleInputChange}
               className={`w-full bg-surface-strong/30 border ${
                 errors.experience ? 'border-destructive' : 'border-border/50'
-              } rounded-xl px-4 py-2.5 text-sm text-foreground focus:outline-none focus:border-primary/50 transition-colors`}
+              } rounded-xl px-4 py-2.5 text-sm text-foreground focus:outline-none focus:border-primary/50 transition-colors disabled:opacity-60 disabled:cursor-not-allowed`}
               placeholder="e.g. 3.5"
+              disabled={!isEditMode}
             />
             {errors.experience && <p className="text-xs text-destructive">{errors.experience}</p>}
           </div>
@@ -57,8 +59,9 @@ export default function ProfessionalInformation({ data, errors, onChange }) {
               onChange={handleInputChange}
               className={`w-full bg-surface-strong/30 border ${
                 errors.expectedSalary ? 'border-destructive' : 'border-border/50'
-              } rounded-xl px-4 py-2.5 text-sm text-foreground focus:outline-none focus:border-primary/50 transition-colors`}
+              } rounded-xl px-4 py-2.5 text-sm text-foreground focus:outline-none focus:border-primary/50 transition-colors disabled:opacity-60 disabled:cursor-not-allowed`}
               placeholder="e.g. 95000"
+              disabled={!isEditMode}
             />
             {errors.expectedSalary && <p className="text-xs text-destructive">{errors.expectedSalary}</p>}
           </div>

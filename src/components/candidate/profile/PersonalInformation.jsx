@@ -1,6 +1,6 @@
 import React from 'react';
 
-export default function PersonalInformation({ data, errors, onChange }) {
+export default function PersonalInformation({ data, errors, onChange, isEditMode }) {
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     onChange(name, value);
@@ -24,8 +24,9 @@ export default function PersonalInformation({ data, errors, onChange }) {
             onChange={handleInputChange}
             className={`w-full bg-surface-strong/30 border ${
               errors.firstName ? 'border-destructive' : 'border-border/50'
-            } rounded-xl px-4 py-2.5 text-sm text-foreground focus:outline-none focus:border-primary/50 transition-colors`}
+            } rounded-xl px-4 py-2.5 text-sm text-foreground focus:outline-none focus:border-primary/50 transition-colors disabled:opacity-60 disabled:cursor-not-allowed`}
             placeholder="John"
+            disabled={!isEditMode}
           />
           {errors.firstName && <p className="text-xs text-destructive">{errors.firstName}</p>}
         </div>
@@ -40,8 +41,9 @@ export default function PersonalInformation({ data, errors, onChange }) {
             onChange={handleInputChange}
             className={`w-full bg-surface-strong/30 border ${
               errors.lastName ? 'border-destructive' : 'border-border/50'
-            } rounded-xl px-4 py-2.5 text-sm text-foreground focus:outline-none focus:border-primary/50 transition-colors`}
+            } rounded-xl px-4 py-2.5 text-sm text-foreground focus:outline-none focus:border-primary/50 transition-colors disabled:opacity-60 disabled:cursor-not-allowed`}
             placeholder="Doe"
+            disabled={!isEditMode}
           />
           {errors.lastName && <p className="text-xs text-destructive">{errors.lastName}</p>}
         </div>
@@ -58,8 +60,9 @@ export default function PersonalInformation({ data, errors, onChange }) {
             onChange={handleInputChange}
             className={`w-full bg-surface-strong/30 border ${
               errors.phone ? 'border-destructive' : 'border-border/50'
-            } rounded-xl px-4 py-2.5 text-sm text-foreground focus:outline-none focus:border-primary/50 transition-colors`}
+            } rounded-xl px-4 py-2.5 text-sm text-foreground focus:outline-none focus:border-primary/50 transition-colors disabled:opacity-60 disabled:cursor-not-allowed`}
             placeholder="+1 (555) 000-0000"
+            disabled={!isEditMode}
           />
           {errors.phone && <p className="text-xs text-destructive">{errors.phone}</p>}
         </div>
@@ -74,8 +77,9 @@ export default function PersonalInformation({ data, errors, onChange }) {
             onChange={handleInputChange}
             className={`w-full bg-surface-strong/30 border ${
               errors.currentLocation ? 'border-destructive' : 'border-border/50'
-            } rounded-xl px-4 py-2.5 text-sm text-foreground focus:outline-none focus:border-primary/50 transition-colors`}
+            } rounded-xl px-4 py-2.5 text-sm text-foreground focus:outline-none focus:border-primary/50 transition-colors disabled:opacity-60 disabled:cursor-not-allowed`}
             placeholder="New York, NY"
+            disabled={!isEditMode}
           />
           {errors.currentLocation && <p className="text-xs text-destructive">{errors.currentLocation}</p>}
         </div>
