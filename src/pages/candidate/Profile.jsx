@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import CandidateLayout from '../../layouts/CandidateLayout';
 import PageContainer from '../../components/common/PageContainer';
 import PageHeader from '../../components/common/PageHeader';
@@ -7,9 +8,11 @@ import PersonalInformation from '../../components/candidate/profile/PersonalInfo
 import ProfessionalInformation from '../../components/candidate/profile/ProfessionalInformation';
 import SkillsSection from '../../components/candidate/profile/SkillsSection';
 import ProfileActions from '../../components/candidate/profile/ProfileActions';
+import EmptyState from '../../components/common/EmptyState';
+import { cleanPhoneInput, isValidPhone } from '../../utils/validation';
 
 import { getCandidateProfile, updateCandidateProfile } from '../../services/candidateService';
-import { AlertCircle, CheckCircle } from 'lucide-react';
+import { AlertCircle, CheckCircle, UserCircle } from 'lucide-react';
 
 export default function Profile() {
   const [loading, setLoading] = useState(true);
@@ -29,6 +32,12 @@ export default function Profile() {
   
   const [errors, setErrors] = useState({});
   const [toast, setToast] = useState(null);
+  const [error, setError] = useState(null);
+  const [isEmpty, setIsEmpty] = useState(false);
+
+  const location = useLocation();
+  console.log("[Profile Render] Current route:", location.pathname);
+  console.log("[Profile Render] Component render - formData state:", formData);
 
   // Helper to map backend fields to frontend camelCase properties
   const mapBackendToFrontend = (data) => {
@@ -61,14 +70,33 @@ export default function Profile() {
     const fetchProfile = async () => {
       try {
         setLoading(true);
+        setError(null);
         const profileData = await getCandidateProfile();
-        if (isMounted && profileData) {
-          const formatted = mapBackendToFrontend(profileData);
-          setOriginalData(formatted);
-          setFormData(formatted);
+        console.log("[Profile Fetch] API response:", profileData);
+        
+        if (isMounted) {
+          if (profileData) {
+            const formatted = mapBackendToFrontend(profileData);
+            console.log("[Profile Fetch] Mapped object:", formatted);
+            setOriginalData(formatted);
+            setFormData(formatted);
+            setIsEmpty(false);
+            
+            // Re-validate phone number if pre-existing data has it wrong
+            if (!isValidPhone(formatted.phone)) {
+              setErrors((prev) => ({
+                ...prev,
+                phone: 'Please enter a valid 10-digit mobile number.'
+              }));
+            }
+          } else {
+            console.log("[Profile Fetch] API returned null/empty profile.");
+            setIsEmpty(true);
+          }
         }
       } catch (err) {
         if (isMounted) {
+          setError(err.message || 'Failed to fetch candidate profile data.');
           showToast('error', err.message || 'Failed to fetch candidate profile data.');
         }
       } finally {
@@ -87,12 +115,31 @@ export default function Profile() {
   };
 
   const handleFieldChange = (name, value) => {
+    let cleanVal = value;
+    if (name === 'phone') {
+      cleanVal = cleanPhoneInput(value);
+      
+      // Auto-validate and immediately clear/update error message inline
+      if (!isValidPhone(cleanVal)) {
+        setErrors((prev) => ({
+          ...prev,
+          phone: 'Please enter a valid 10-digit mobile number.'
+        }));
+      } else {
+        setErrors((prev) => ({
+          ...prev,
+          phone: null
+        }));
+      }
+    }
+
     setFormData((prev) => ({
       ...prev,
-      [name]: value
+      [name]: cleanVal
     }));
-    // Clear validation error when editing
-    if (errors[name]) {
+
+    // Clear validation error when editing other fields
+    if (name !== 'phone' && errors[name]) {
       setErrors((prev) => ({
         ...prev,
         [name]: null
@@ -103,8 +150,8 @@ export default function Profile() {
   const validateForm = () => {
     const newErrors = {};
 
-    // Required fields check
-    const required = ['firstName', 'lastName', 'phone', 'currentLocation', 'highestQualification', 'experience', 'expectedSalary', 'skills'];
+    // Required fields check (excluding phone to handle custom phone error format)
+    const required = ['firstName', 'lastName', 'currentLocation', 'highestQualification', 'experience', 'expectedSalary', 'skills'];
     required.forEach((field) => {
       const val = formData[field];
       if (val === undefined || val === null || String(val).trim() === '') {
@@ -112,9 +159,9 @@ export default function Profile() {
       }
     });
 
-    // Phone validation
-    if (formData.phone && !/^[+]*[(]{0,1}[0-9]{1,4}[)]{0,1}[-\s./0-9]*$/g.test(formData.phone)) {
-      newErrors.phone = 'Please enter a valid phone number.';
+    // Custom reusable phone validation
+    if (!isValidPhone(formData.phone)) {
+      newErrors.phone = 'Please enter a valid 10-digit mobile number.';
     }
 
     // Numeric validations
@@ -254,6 +301,68 @@ export default function Profile() {
               </div>
             </div>
           </div>
+        ) : error ? (
+          /* Error State View */
+          <div className="card-soft rounded-3xl p-12 bg-destructive/5 border border-destructive/20 text-center flex flex-col items-center justify-center space-y-4">
+            <div className="h-16 w-16 bg-destructive/10 rounded-full flex items-center justify-center text-destructive">
+              <AlertCircle size={28} />
+            </div>
+            <h3 className="text-lg font-bold text-foreground">Failed to Load Profile</h3>
+            <p className="text-sm text-foreground/60 max-w-sm">{error}</p>
+            <button
+              onClick={() => {
+                setError(null);
+                setLoading(true);
+                window.location.reload();
+              }}
+              className="btn-primary py-2.5 px-5 rounded-xl text-xs font-semibold cursor-pointer"
+            >
+              Retry Loading
+            </button>
+          </div>
+        ) : isEmpty ? (
+          /* Empty State View */
+          <EmptyState
+            icon={UserCircle}
+            title="No Profile Found"
+            description="You haven't set up your candidate profile yet. Let's create one now!"
+            action={
+              <button
+                onClick={() => {
+                  const userJson = localStorage.getItem('user');
+                  let initialUser = {};
+                  if (userJson) {
+                    try {
+                      initialUser = JSON.parse(userJson);
+                    } catch (e) {}
+                  }
+                  
+                  const parts = (initialUser.fullName || '').trim().split(/\s+/);
+                  const firstName = parts[0] || '';
+                  const lastName = parts.slice(1).join(' ') || '';
+                  
+                  const blankProfile = {
+                    firstName: firstName,
+                    lastName: lastName,
+                    phone: initialUser.phone || '',
+                    currentLocation: '',
+                    highestQualification: initialUser.highestQualification || '',
+                    experience: initialUser.experience !== undefined ? String(initialUser.experience) : '',
+                    expectedSalary: '',
+                    skills: '',
+                    email: initialUser.email || ''
+                  };
+                  
+                  setFormData(blankProfile);
+                  setOriginalData({});
+                  setIsEmpty(false);
+                }}
+                className="btn-primary py-3 px-6 rounded-xl text-sm font-semibold flex items-center gap-2 cursor-pointer animate-pulse"
+              >
+                Create Profile
+              </button>
+            }
+          />
         ) : (
           /* Main Profile Forms */
           <div className="space-y-8 pb-20 fade-up">
@@ -290,6 +399,7 @@ export default function Profile() {
                   onSave={handleSave} 
                   onReset={handleReset} 
                   isDirty={isDirty} 
+                  isSaveDisabled={!!errors.phone || !isValidPhone(formData.phone)}
                 />
               </div>
             </div>

@@ -35,9 +35,9 @@ export default function CandidateDashboard() {
 
   const navItems = [
     { name: 'Dashboard', icon: LayoutDashboard, path: '/candidate/dashboard', active: true },
-    { name: 'My Applications', icon: Briefcase, path: '#' },
-    { name: 'Recommended Jobs', icon: Sparkles, path: '#' },
-    { name: 'Profile', icon: UserCircle, path: '#' },
+    { name: 'My Applications', icon: Briefcase, path: '/candidate/applied-jobs' },
+    { name: 'Recommended Jobs', icon: Sparkles, path: '/candidate/saved-jobs' },
+    { name: 'Profile', icon: UserCircle, path: '/candidate/profile' },
   ];
 
   // Dummy dashboard data for Candidate UI

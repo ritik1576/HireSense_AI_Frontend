@@ -1,7 +1,7 @@
 import React from 'react';
 import { Save, RefreshCw } from 'lucide-react';
 
-export default function ProfileActions({ loading, onSave, onReset, isDirty }) {
+export default function ProfileActions({ loading, onSave, onReset, isDirty, isSaveDisabled }) {
   return (
     <div className="flex flex-col sm:flex-row items-center justify-end gap-4 bg-surface/20 backdrop-blur-md border border-border/40 p-6 rounded-3xl">
       <p className="text-xs text-foreground/50 mr-auto text-center sm:text-left mb-2 sm:mb-0">
@@ -24,7 +24,7 @@ export default function ProfileActions({ loading, onSave, onReset, isDirty }) {
         <button
           type="button"
           onClick={onSave}
-          disabled={loading || !isDirty}
+          disabled={loading || !isDirty || isSaveDisabled}
           className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 text-primary-foreground text-sm font-semibold rounded-xl px-6 py-3 transition-all shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {loading ? (
