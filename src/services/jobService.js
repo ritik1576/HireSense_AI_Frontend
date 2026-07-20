@@ -113,3 +113,21 @@ export const getMyJobs = async () => {
     throw new Error(errorMessage);
   }
 };
+
+/**
+ * Fetch all jobs the candidate has applied to.
+ * 
+ * @returns {Promise<Array>} List of applied jobs.
+ */
+export const getAppliedJobs = async () => {
+  console.log('GET APPLIED JOBS REQUEST - Endpoint: /jobs/applied');
+  try {
+    const response = await api.get('/jobs/applied');
+    console.log('GET APPLIED JOBS RESPONSE:\n', response.data);
+    return mapResponse(response);
+  } catch (error) {
+    const errorMessage = error.response?.data?.message || error.response?.data?.error || error.message || 'Failed to fetch applied jobs';
+    console.error('GET APPLIED JOBS ERROR:\n', errorMessage, error.response?.data);
+    throw new Error(errorMessage);
+  }
+};
