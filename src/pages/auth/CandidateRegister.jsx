@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import logo from '../../assets/logo_cropped.png';
 import { ArrowRight, Sparkles } from 'lucide-react';
+import { registerCandidate, loginUser } from '../../services/authService';
 
 export default function CandidateRegister() {
   const [formData, setFormData] = useState({
@@ -55,7 +56,7 @@ export default function CandidateRegister() {
     return true;
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError(null);
     setSuccess(false);
@@ -63,14 +64,60 @@ export default function CandidateRegister() {
     if (!validateForm()) return;
 
     setLoading(true);
-    // UI-only demo registration
-    setTimeout(() => {
+
+    try {
+      const payload = {
+        fullName: formData.fullName.trim(),
+        email: formData.email.trim().toLowerCase(),
+        password: formData.password,
+        phone: formData.phoneNumber.trim(),
+        experience: Number(formData.experience),
+        highestQualification: formData.highestQualification.trim()
+      };
+
+      await registerCandidate(payload);
+
       setSuccess(true);
+      
+      try {
+        const loginResponse = await loginUser({
+          email: payload.email,
+          password: payload.password
+        });
+        
+        const apiData = loginResponse?.data || loginResponse;
+        const token = apiData?.accessToken;
+        const refreshToken = apiData?.refreshToken;
+        const userData = apiData?.user;
+
+        if (token) {
+          localStorage.setItem('accessToken', token);
+          if (refreshToken) {
+            localStorage.setItem('refreshToken', refreshToken);
+          }
+          if (userData) {
+            localStorage.setItem('user', JSON.stringify(userData));
+            const roleName = userData?.role?.name || userData?.role;
+            if (roleName) {
+              localStorage.setItem('userRole', roleName);
+            }
+          }
+          navigate('/candidate/dashboard');
+        } else {
+          console.log("LOGIN RESPONSE", loginResponse);
+          setError("Failed to auto-login after registration.");
+        }
+      } catch (loginErr) {
+        console.log("LOGIN RESPONSE ERROR", loginErr.response?.data || loginErr);
+        setError(loginErr.response?.data?.message || loginErr.message || "Auto-login failed.");
+      }
+
+    } catch (err) {
+      console.error("REGISTER ERROR", err);
+      setError(err.response?.data?.message || err.message || "Registration failed.");
+    } finally {
       setLoading(false);
-      setTimeout(() => {
-        navigate('/login');
-      }, 1500);
-    }, 1000);
+    }
   };
 
   return (

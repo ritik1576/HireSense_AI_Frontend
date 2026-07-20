@@ -29,6 +29,7 @@ import RecruiterSettings from './pages/recruiter/Settings';
 // Candidate Pages
 import CandidateDashboard from './pages/candidate/Dashboard';
 import CandidateMyProfile from './pages/candidate/MyProfile';
+import CandidateProfile from './pages/candidate/Profile';
 import CandidateUploadResume from './pages/candidate/UploadResume';
 import CandidateResumeAnalysis from './pages/candidate/ResumeAnalysis';
 import CandidateAppliedJobs from './pages/candidate/AppliedJobs';
@@ -36,6 +37,9 @@ import CandidateSavedJobs from './pages/candidate/SavedJobs';
 import CandidateInterviewSchedule from './pages/candidate/InterviewSchedule';
 import CandidateNotifications from './pages/candidate/Notifications';
 import CandidateSettings from './pages/candidate/Settings';
+import CandidateResume from './pages/candidate/Resume';
+import CandidateJobs from './pages/candidate/Jobs';
+import CandidateJobDetails from './pages/candidate/JobDetails';
 
 // Basic Admin Dashboard placeholder
 function AdminDashboard() {
@@ -158,7 +162,12 @@ function App() {
         {/* Candidate Routes */}
         <Route path="/candidate/my-profile" element={
           <RoleProtectedRoute allowedRoles={['CANDIDATE']}>
-            <CandidateMyProfile />
+            <CandidateProfile />
+          </RoleProtectedRoute>
+        } />
+        <Route path="/candidate/profile" element={
+          <RoleProtectedRoute allowedRoles={['CANDIDATE']}>
+            <CandidateProfile />
           </RoleProtectedRoute>
         } />
         <Route path="/candidate/upload-resume" element={
@@ -166,9 +175,24 @@ function App() {
             <CandidateUploadResume />
           </RoleProtectedRoute>
         } />
+        <Route path="/candidate/resume" element={
+          <RoleProtectedRoute allowedRoles={['CANDIDATE']}>
+            <CandidateResume />
+          </RoleProtectedRoute>
+        } />
         <Route path="/candidate/resume-analysis" element={
           <RoleProtectedRoute allowedRoles={['CANDIDATE']}>
             <CandidateResumeAnalysis />
+          </RoleProtectedRoute>
+        } />
+        <Route path="/candidate/jobs" element={
+          <RoleProtectedRoute allowedRoles={['CANDIDATE']}>
+            <CandidateJobs />
+          </RoleProtectedRoute>
+        } />
+        <Route path="/candidate/jobs/:id" element={
+          <RoleProtectedRoute allowedRoles={['CANDIDATE']}>
+            <CandidateJobDetails />
           </RoleProtectedRoute>
         } />
         <Route path="/candidate/applied-jobs" element={
