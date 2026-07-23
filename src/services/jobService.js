@@ -131,3 +131,59 @@ export const getAppliedJobs = async () => {
     throw new Error(errorMessage);
   }
 };
+
+/**
+ * Fetch all saved jobs for the logged-in candidate.
+ * 
+ * @returns {Promise<Array>} List of saved jobs.
+ */
+export const getSavedJobs = async () => {
+  console.log('GET SAVED JOBS REQUEST - Endpoint: /jobs/saved');
+  try {
+    const response = await api.get('/jobs/saved');
+    console.log('GET SAVED JOBS RESPONSE:\n', response.data);
+    return mapResponse(response);
+  } catch (error) {
+    const errorMessage = error.response?.data?.message || error.response?.data?.error || error.message || 'Failed to fetch saved jobs';
+    console.error('GET SAVED JOBS ERROR:\n', errorMessage, error.response?.data);
+    throw new Error(errorMessage);
+  }
+};
+
+/**
+ * Save a job for the logged-in candidate.
+ * 
+ * @param {string|number} id - Job ID.
+ * @returns {Promise<Object>} The saved job record or success message.
+ */
+export const saveJob = async (id) => {
+  console.log(`SAVE JOB REQUEST - Endpoint: /jobs/${id}/save`);
+  try {
+    const response = await api.post(`/jobs/${id}/save`);
+    console.log('SAVE JOB RESPONSE:\n', response.data);
+    return mapResponse(response);
+  } catch (error) {
+    const errorMessage = error.response?.data?.message || error.response?.data?.error || error.message || 'Failed to save job';
+    console.error('SAVE JOB ERROR:\n', errorMessage, error.response?.data);
+    throw new Error(errorMessage);
+  }
+};
+
+/**
+ * Remove a saved job for the logged-in candidate.
+ * 
+ * @param {string|number} id - Job ID.
+ * @returns {Promise<Object>} The response or success message.
+ */
+export const removeSavedJob = async (id) => {
+  console.log(`REMOVE SAVED JOB REQUEST - Endpoint: /jobs/${id}/save`);
+  try {
+    const response = await api.delete(`/jobs/${id}/save`);
+    console.log('REMOVE SAVED JOB RESPONSE:\n', response.data);
+    return mapResponse(response);
+  } catch (error) {
+    const errorMessage = error.response?.data?.message || error.response?.data?.error || error.message || 'Failed to remove saved job';
+    console.error('REMOVE SAVED JOB ERROR:\n', errorMessage, error.response?.data);
+    throw new Error(errorMessage);
+  }
+};

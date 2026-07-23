@@ -51,3 +51,30 @@ export const getDashboardPerformance = async () => {
     throw error;
   }
 };
+
+/**
+ * Fetch Candidate Dashboard data.
+ * Returns the full dashboard payload (candidate, resume, stats, recommendedJobs, etc.)
+ * NOTE: We intentionally do NOT use mapResponse here because the dashboard response
+ * contains multiple top-level keys (candidate, resume, stats, ...) and mapResponse
+ * would incorrectly extract only the `candidate` key.
+ * 
+ * @returns {Promise<Object>} The full dashboard data object.
+ */
+export const getCandidateDashboard = async () => {
+  console.log('GET CANDIDATE DASHBOARD REQUEST - Endpoint: /candidate/dashboard');
+  try {
+    const response = await api.get('/candidate/dashboard');
+    console.log('GET CANDIDATE DASHBOARD RESPONSE:\n', response.data);
+    // Extract from standard envelope: { success: true, data: { candidate, resume, stats, ... } }
+    const body = response.data;
+    if (body && body.success && body.data) {
+      return body.data;
+    }
+    return body;
+  } catch (error) {
+    const errorMessage = error.response?.data?.message || error.response?.data?.error || error.message || 'Failed to fetch dashboard';
+    console.error('GET CANDIDATE DASHBOARD ERROR:\n', errorMessage, error.response?.data);
+    throw new Error(errorMessage);
+  }
+};
