@@ -49,40 +49,21 @@ export default function PersonalInformation({ data, errors, onChange, isEditMode
         </div>
       </div>
 
-      <div className="grid md:grid-cols-2 gap-6">
-        {/* Phone */}
-        <div className="space-y-2">
-          <label className="block text-xs font-semibold text-foreground/80">Phone Number <span className="text-destructive">*</span></label>
-          <input
-            type="tel"
-            name="phone"
-            value={data.phone || ''}
-            onChange={handleInputChange}
-            className={`w-full bg-surface-strong/30 border ${
-              errors.phone ? 'border-destructive' : 'border-border/50'
-            } rounded-xl px-4 py-2.5 text-sm text-foreground focus:outline-none focus:border-primary/50 transition-colors disabled:opacity-60 disabled:cursor-not-allowed`}
-            placeholder="+1 (555) 000-0000"
-            disabled={!isEditMode}
-          />
-          {errors.phone && <p className="text-xs text-destructive">{errors.phone}</p>}
-        </div>
-
-        {/* Current Location */}
-        <div className="space-y-2">
-          <label className="block text-xs font-semibold text-foreground/80">Current Location <span className="text-destructive">*</span></label>
-          <input
-            type="text"
-            name="currentLocation"
-            value={data.currentLocation || ''}
-            onChange={handleInputChange}
-            className={`w-full bg-surface-strong/30 border ${
-              errors.currentLocation ? 'border-destructive' : 'border-border/50'
-            } rounded-xl px-4 py-2.5 text-sm text-foreground focus:outline-none focus:border-primary/50 transition-colors disabled:opacity-60 disabled:cursor-not-allowed`}
-            placeholder="New York, NY"
-            disabled={!isEditMode}
-          />
-          {errors.currentLocation && <p className="text-xs text-destructive">{errors.currentLocation}</p>}
-        </div>
+      {/* Phone */}
+      <div className="space-y-2">
+        <label className="block text-xs font-semibold text-foreground/80">Phone Number <span className="text-destructive">*</span></label>
+        <input
+          type="tel"
+          name="phone"
+          value={data.phone || ''}
+          onChange={handleInputChange}
+          className={`w-full bg-surface-strong/30 border ${
+            errors.phone ? 'border-destructive' : 'border-border/50'
+          } rounded-xl px-4 py-2.5 text-sm text-foreground focus:outline-none focus:border-primary/50 transition-colors disabled:opacity-60 disabled:cursor-not-allowed`}
+          placeholder="+1 (555) 000-0000"
+          disabled={!isEditMode}
+        />
+        {errors.phone && <p className="text-xs text-destructive">{errors.phone}</p>}
       </div>
 
       {/* Email (Read-Only) */}
