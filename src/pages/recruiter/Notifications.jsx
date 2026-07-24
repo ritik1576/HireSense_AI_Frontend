@@ -1,124 +1,200 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import RecruiterLayout from '../../layouts/RecruiterLayout';
 import PageContainer from '../../components/common/PageContainer';
 import NotificationHeader from '../../components/common/notifications/NotificationHeader';
 import NotificationFilter from '../../components/common/notifications/NotificationFilter';
 import NotificationList from '../../components/common/notifications/NotificationList';
 import DeleteConfirmationModal from '../../components/common/notifications/DeleteConfirmationModal';
-import { Eye, Clock, Calendar, Sparkles, Award, FileText, Briefcase, Bell, X } from 'lucide-react';
-
-const RECRUITER_MOCK_DATA = [
-  {
-    id: 'r1',
-    type: 'APPLICATION',
-    title: 'New Application: Frontend Lead',
-    message: 'Alex Rivera has applied for the Senior React Lead position. Profile matching index scored 94%.',
-    time: '5 mins ago',
-    isRead: false,
-    details: {
-      candidateName: 'Alex Rivera',
-      experience: '8 Years',
-      matchedScore: '94%',
-      appliedRole: 'Senior React Lead'
-    }
-  },
-  {
-    id: 'r2',
-    type: 'OFFER',
-    title: 'Offer Accepted: Staff Architect',
-    message: 'David K. has accepted your employment offer for Staff Infrastructure Architect! Document signing pending.',
-    time: '1 hour ago',
-    isRead: false,
-    details: {
-      candidate: 'David K.',
-      package: '$190,000 + RSU',
-      signStatus: 'Awaiting signature',
-      targetStart: 'Sept 1, 2026'
-    }
-  },
-  {
-    id: 'r3',
-    type: 'REJECTED',
-    title: 'Offer Declined: Lead Designer',
-    message: 'Lila Thorne has declined the offer for Lead Product Designer. Notes: "Accepted competing offer with fully remote setup."',
-    time: '3 hours ago',
-    isRead: false,
-    details: {
-      candidate: 'Lila Thorne',
-      declineReason: 'Location preference / Remote flexibility',
-      competingOffer: 'Confidential Startup'
-    }
-  },
-  {
-    id: 'r4',
-    type: 'INTERVIEW',
-    title: 'Interview Confirmed: Code Review',
-    message: 'Candidate Mia Wong confirmed the Interview loop for Monday at 2:00 PM. Interviewers assigned.',
-    time: '1 day ago',
-    isRead: true,
-    details: {
-      candidate: 'Mia Wong',
-      loopName: 'Frontend Code Review',
-      assignedEngineers: 'Ken S., Lisa M.',
-      scheduledTime: 'Monday, 2:00 PM'
-    }
-  },
-  {
-    id: 'r5',
-    type: 'SHORTLISTED',
-    title: 'AI Screening Shortlisted Candidate',
-    message: 'AI agent completed resume matching. 5 candidates automated-shortlisted for Python Developer.',
-    time: '2 days ago',
-    isRead: true,
-    details: {
-      targetJob: 'Python Developer',
-      cohortSize: '84 applicants',
-      shortlistedCount: '5 high-match'
-    }
-  },
-  {
-    id: 'r6',
-    type: 'RESUME',
-    title: 'Bulk Resumes Upload Completed',
-    message: 'Finished parsing 42 resumes from greenhouse_export_july.zip. 38 successfully added to candidates index.',
-    time: '3 days ago',
-    isRead: true,
-    details: {
-      source: 'Greenhouse Export ZIP',
-      totalCount: '42 parsed',
-      errors: '4 parsing failures'
-    }
-  },
-  {
-    id: 'r7',
-    type: 'SYSTEM',
-    title: 'API Rate Limits Warnings',
-    message: 'Your custom ATS synchronization endpoint is approaching 90% of its hourly rate limit. Consider upgrading tiers.',
-    time: '5 days ago',
-    isRead: true,
-    details: {
-      currentUsage: '89.4% (894/1000)',
-      resetTime: 'In 18 minutes',
-      endpoint: '/api/v1/recruiter/sync'
-    }
-  }
-];
+import { 
+  getNotifications, 
+  getUnreadCount, 
+  markNotificationRead, 
+  markAllNotificationsRead, 
+  deleteNotification 
+} from '../../services/notificationService';
+import { AlertCircle, RefreshCw, Clock, X } from 'lucide-react';
 
 export default function Notifications() {
+  const navigate = useNavigate();
   const [notifications, setNotifications] = useState([]);
+  const [unreadCount, setUnreadCount] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState(null);
+  
+  // Pagination state
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const LIMIT = 10;
+
+  // Filter state
   const [activeFilter, setActiveFilter] = useState('ALL');
   const [selectedNotification, setSelectedNotification] = useState(null);
   const [deleteTargetId, setDeleteTargetId] = useState(null);
 
-  // Simulate loading state
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setNotifications(RECRUITER_MOCK_DATA);
+  // Helper to normalize backend notification envelopes
+  const parseNotificationsResponse = (res) => {
+    let list = [];
+    let pages = 1;
+    if (Array.isArray(res)) {
+      list = res;
+    } else if (res && typeof res === 'object') {
+      const body = res.data !== undefined ? res.data : res;
+      if (Array.isArray(body)) {
+        list = body;
+      } else if (body && typeof body === 'object') {
+        list = body.notifications || body.data || [];
+        pages = body.totalPages || body.pages || 1;
+      }
+    }
+    return { list, pages };
+  };
+
+  const parseUnreadCount = (res) => {
+    if (typeof res === 'number') return res;
+    if (res && typeof res === 'object') {
+      const body = res.data !== undefined ? res.data : res;
+      if (typeof body === 'number') return body;
+      if (body && typeof body === 'object') {
+        if (body.count !== undefined) return body.count;
+        if (body.unreadCount !== undefined) return body.unreadCount;
+      }
+    }
+    return 0;
+  };
+
+  const loadInitialData = async () => {
+    try {
+      setIsLoading(true);
+      setError(null);
+      
+      const [notifRes, unreadRes] = await Promise.all([
+        getNotifications(1, LIMIT),
+        getUnreadCount()
+      ]);
+
+      const { list, pages } = parseNotificationsResponse(notifRes);
+      setNotifications(list);
+      setTotalPages(pages);
+      setCurrentPage(1);
+
+      setUnreadCount(parseUnreadCount(unreadRes));
+    } catch (err) {
+      console.error(err);
+      setError(err.message || 'Failed to load notifications. Please try again.');
+    } finally {
       setIsLoading(false);
-    }, 850);
-    return () => clearTimeout(timer);
+    }
+  };
+
+  useEffect(() => {
+    loadInitialData();
   }, []);
+
+  const handleLoadMore = async () => {
+    if (currentPage >= totalPages || loadingMore) return;
+    try {
+      setLoadingMore(true);
+      const nextPage = currentPage + 1;
+      const notifRes = await getNotifications(nextPage, LIMIT);
+      const { list, pages } = parseNotificationsResponse(notifRes);
+      
+      setNotifications(prev => [...prev, ...list]);
+      setTotalPages(pages);
+      setCurrentPage(nextPage);
+    } catch (err) {
+      console.error('Failed to load more notifications:', err);
+    } finally {
+      setLoadingMore(false);
+    }
+  };
+
+  const handleMarkRead = async (id) => {
+    const target = notifications.find(n => n.id === id || n._id === id);
+    if (!target) return;
+
+    const wasRead = target.isRead;
+    // Optimistic UI update
+    setNotifications(prev =>
+      prev.map(n => (n.id === id || n._id === id) ? { ...n, isRead: !n.isRead } : n)
+    );
+    if (wasRead) {
+      setUnreadCount(prev => prev + 1);
+    } else {
+      setUnreadCount(prev => Math.max(0, prev - 1));
+    }
+
+    try {
+      await markNotificationRead(id);
+    } catch (err) {
+      // Revert if API failed
+      setNotifications(prev =>
+        prev.map(n => (n.id === id || n._id === id) ? { ...n, isRead: wasRead } : n)
+      );
+      if (wasRead) {
+        setUnreadCount(prev => Math.max(0, prev - 1));
+      } else {
+        setUnreadCount(prev => prev + 1);
+      }
+    }
+  };
+
+  const handleMarkAllRead = async () => {
+    const previousNotifications = [...notifications];
+    setNotifications(prev => prev.map(n => ({ ...n, isRead: true })));
+    setUnreadCount(0);
+
+    try {
+      await markAllNotificationsRead();
+    } catch (err) {
+      setNotifications(previousNotifications);
+      const previousUnread = previousNotifications.filter(n => !n.isRead).length;
+      setUnreadCount(previousUnread);
+    }
+  };
+
+  const handleDeleteClick = (id) => {
+    setDeleteTargetId(id);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deleteTargetId) return;
+
+    const previousNotifications = [...notifications];
+    const target = notifications.find(n => n.id === deleteTargetId || n._id === deleteTargetId);
+    
+    setNotifications(prev => prev.filter(n => n.id !== deleteTargetId && n._id !== deleteTargetId));
+    if (target && !target.isRead) {
+      setUnreadCount(prev => Math.max(0, prev - 1));
+    }
+    setDeleteTargetId(null);
+
+    try {
+      await deleteNotification(deleteTargetId);
+    } catch (err) {
+      setNotifications(previousNotifications);
+      if (target && !target.isRead) {
+        setUnreadCount(prev => prev + 1);
+      }
+    }
+  };
+
+  const handleViewDetails = async (notif) => {
+    const notifId = notif.id || notif._id;
+    
+    if (!notif.isRead) {
+      await handleMarkRead(notifId);
+    }
+
+    const refId = notif.reference_id || notif.referenceId;
+    if (refId) {
+      // For recruiter, redirect to candidates/applications space
+      navigate('/recruiter/candidates');
+    } else {
+      setSelectedNotification(notif);
+    }
+  };
 
   // Filter calculations
   const filteredNotifications = notifications.filter((notif) => {
@@ -128,53 +204,43 @@ export default function Notifications() {
     return notif.type === activeFilter;
   });
 
-  // Calculate unread & type counts for the tabs
-  const unreadCount = notifications.filter(n => !n.isRead).length;
-  const readCount = notifications.filter(n => n.isRead).length;
-  const applicationCount = notifications.filter(n => n.type === 'APPLICATION').length;
-  const interviewCount = notifications.filter(n => n.type === 'INTERVIEW').length;
-  const offerCount = notifications.filter(n => n.type === 'OFFER').length;
-  const systemCount = notifications.filter(n => n.type === 'SYSTEM').length;
-
   const filterCounts = {
     ALL: notifications.length,
     UNREAD: unreadCount,
-    READ: readCount,
-    APPLICATION: applicationCount,
-    INTERVIEW: interviewCount,
-    OFFER: offerCount,
-    SYSTEM: systemCount
+    READ: notifications.filter(n => n.isRead).length,
+    APPLICATION: notifications.filter(n => n.type === 'APPLICATION').length,
+    INTERVIEW: notifications.filter(n => n.type === 'INTERVIEW').length,
+    OFFER: notifications.filter(n => n.type === 'OFFER').length,
+    SYSTEM: notifications.filter(n => n.type === 'SYSTEM').length
   };
 
-  // Actions
-  const handleMarkRead = (id) => {
-    setNotifications(prev =>
-      prev.map(n => n.id === id ? { ...n, isRead: !n.isRead } : n)
+  if (error) {
+    return (
+      <RecruiterLayout>
+        <PageContainer>
+          <NotificationHeader
+            title="Notifications"
+            subtitle="Stay updated with your latest recruiter activities."
+            unreadCount={0}
+          />
+          <div className="card-soft rounded-3xl p-12 md:p-16 bg-surface/40 border border-destructive/20 flex flex-col items-center justify-center text-center fade-up max-w-lg mx-auto my-8">
+            <div className="h-16 w-16 bg-destructive/10 rounded-full flex items-center justify-center mb-5 text-destructive border border-destructive/20">
+              <AlertCircle size={28} />
+            </div>
+            <h3 className="text-lg font-semibold text-foreground/90 mb-2">Failed to load notifications</h3>
+            <p className="text-sm text-foreground/60 max-w-sm mb-6 leading-relaxed">{error}</p>
+            <button
+              onClick={loadInitialData}
+              className="btn-primary py-2.5 px-5 rounded-xl text-sm font-semibold inline-flex items-center gap-2 cursor-pointer"
+            >
+              <RefreshCw size={16} />
+              Try Again
+            </button>
+          </div>
+        </PageContainer>
+      </RecruiterLayout>
     );
-  };
-
-  const handleMarkAllRead = () => {
-    setNotifications(prev => prev.map(n => ({ ...n, isRead: true })));
-  };
-
-  const handleDeleteClick = (id) => {
-    setDeleteTargetId(id);
-  };
-
-  const handleConfirmDelete = () => {
-    if (deleteTargetId) {
-      setNotifications(prev => prev.filter(n => n.id !== deleteTargetId));
-      setDeleteTargetId(null);
-    }
-  };
-
-  const handleViewDetails = (notif) => {
-    setSelectedNotification(notif);
-    // Auto mark as read on view
-    if (!notif.isRead) {
-      handleMarkRead(notif.id);
-    }
-  };
+  }
 
   return (
     <RecruiterLayout>
@@ -200,16 +266,26 @@ export default function Notifications() {
             onDelete={handleDeleteClick}
             onViewDetails={handleViewDetails}
           />
+
+          {!isLoading && currentPage < totalPages && (
+            <div className="flex justify-center mt-6">
+              <button
+                onClick={handleLoadMore}
+                disabled={loadingMore}
+                className="btn-outline px-6 py-2 text-xs font-semibold flex items-center gap-2 cursor-pointer disabled:opacity-50"
+              >
+                {loadingMore ? 'Loading...' : 'Load More'}
+              </button>
+            </div>
+          )}
         </div>
 
-        {/* Delete Confirmation Modal */}
         <DeleteConfirmationModal
           isOpen={deleteTargetId !== null}
           onClose={() => setDeleteTargetId(null)}
           onConfirm={handleConfirmDelete}
         />
 
-        {/* Premium Details Modal */}
         {selectedNotification && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
             <div 
@@ -246,7 +322,7 @@ export default function Notifications() {
                 {selectedNotification.message}
               </p>
 
-              {selectedNotification.details && (
+              {selectedNotification.details && typeof selectedNotification.details === 'object' && (
                 <div className="mb-6">
                   <h4 className="text-xs font-semibold uppercase tracking-wider text-foreground/50 mb-3">
                     Notification Details
