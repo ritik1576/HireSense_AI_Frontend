@@ -25,6 +25,7 @@ import RecruiterProfile from './pages/recruiter/Profile';
 import RecruiterJobs from './pages/recruiter/Jobs';
 import RecruiterCompanyProfile from './pages/recruiter/CompanyProfile';
 import RecruiterSettings from './pages/recruiter/Settings';
+import RecruiterNotifications from './pages/recruiter/Notifications';
 
 // Candidate Pages
 import CandidateDashboard from './pages/candidate/Dashboard';
@@ -156,6 +157,11 @@ function App() {
         <Route path="/recruiter/settings" element={
           <RoleProtectedRoute allowedRoles={['ADMIN', 'RECRUITER']}>
             <RecruiterSettings />
+          </RoleProtectedRoute>
+        } />
+        <Route path="/recruiter/notifications" element={
+          <RoleProtectedRoute allowedRoles={['ADMIN', 'RECRUITER']}>
+            <RecruiterNotifications />
           </RoleProtectedRoute>
         } />
 
