@@ -46,10 +46,10 @@ export const getMyApplications = async () => {
  * @param {string|number} jobId - Job ID.
  * @returns {Promise<Object>} Details of the job and list of its applications.
  */
-export const getJobApplications = async (jobId) => {
-  console.log(`GET JOB APPLICATIONS REQUEST - Endpoint: /jobs/${jobId}/applications`);
+export const getJobApplications = async (jobId, params = {}) => {
+  console.log(`GET JOB APPLICATIONS REQUEST - Endpoint: /jobs/${jobId}/applications`, params);
   try {
-    const response = await api.get(`/jobs/${jobId}/applications`);
+    const response = await api.get(`/jobs/${jobId}/applications`, { params });
     console.log('GET JOB APPLICATIONS RESPONSE:\n', response.data);
     return mapResponse(response);
   } catch (error) {
@@ -76,6 +76,25 @@ export const updateApplicationStatus = async (applicationId, status) => {
   } catch (error) {
     const errorMessage = error.response?.data?.message || error.response?.data?.error || error.message || 'Failed to update application status';
     console.error('UPDATE APPLICATION STATUS ERROR:\n', errorMessage, error.response?.data);
+    throw new Error(errorMessage);
+  }
+};
+
+/**
+ * Fetch detailed application info (for recruiters).
+ * 
+ * @param {string|number} applicationId - Application ID.
+ * @returns {Promise<Object>} The application details.
+ */
+export const getApplicationDetails = async (applicationId) => {
+  console.log(`GET APPLICATION DETAILS REQUEST - Endpoint: /applications/${applicationId}`);
+  try {
+    const response = await api.get(`/applications/${applicationId}`);
+    console.log('GET APPLICATION DETAILS RESPONSE:\n', response.data);
+    return mapResponse(response);
+  } catch (error) {
+    const errorMessage = error.response?.data?.message || error.response?.data?.error || error.message || 'Failed to fetch application details';
+    console.error('GET APPLICATION DETAILS ERROR:\n', errorMessage, error.response?.data);
     throw new Error(errorMessage);
   }
 };

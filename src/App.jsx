@@ -23,6 +23,9 @@ import RecruiterInterviews from './pages/recruiter/Interviews';
 import RecruiterAnalytics from './pages/recruiter/Analytics';
 import RecruiterProfile from './pages/recruiter/Profile';
 import RecruiterJobs from './pages/recruiter/Jobs';
+import RecruiterJobDetails from './pages/recruiter/JobDetails';
+import RecruiterJobApplications from './pages/recruiter/JobApplications';
+import RecruiterApplicantDetails from './pages/recruiter/ApplicantDetails';
 import RecruiterCompanyProfile from './pages/recruiter/CompanyProfile';
 import RecruiterSettings from './pages/recruiter/Settings';
 import RecruiterNotifications from './pages/recruiter/Notifications';
@@ -132,6 +135,21 @@ function App() {
         <Route path="/recruiter/jobs" element={
           <RoleProtectedRoute allowedRoles={['ADMIN', 'RECRUITER']}>
             <RecruiterJobs />
+          </RoleProtectedRoute>
+        } />
+        <Route path="/recruiter/jobs/:id" element={
+          <RoleProtectedRoute allowedRoles={['ADMIN', 'RECRUITER']}>
+            <RecruiterJobDetails />
+          </RoleProtectedRoute>
+        } />
+        <Route path="/recruiter/jobs/:jobId/applications" element={
+          <RoleProtectedRoute allowedRoles={['ADMIN', 'RECRUITER']}>
+            <RecruiterJobApplications />
+          </RoleProtectedRoute>
+        } />
+        <Route path="/recruiter/applications/:applicationId" element={
+          <RoleProtectedRoute allowedRoles={['ADMIN', 'RECRUITER']}>
+            <RecruiterApplicantDetails />
           </RoleProtectedRoute>
         } />
         <Route path="/recruiter/interviews" element={
