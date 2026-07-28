@@ -86,7 +86,6 @@ export const getDashboardInterviews = async () => {
     console.log('GET DASHBOARD INTERVIEWS RESPONSE:\n', response.data);
     return response.data;
   } catch (error) {
-    console.error('GET DASHBOARD INTERVIEWS ERROR:\n', error.message);
     if (error.response?.status === 404) {
       console.log('GET DASHBOARD INTERVIEWS 404 - Falling back to /dashboard/interviews-breakdown');
       try {

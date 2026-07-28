@@ -153,8 +153,9 @@ export default function Profile() {
             {/* Form Editor */}
             <div className="space-y-6">
                {successMsg && (
-                 <div className="p-4 bg-emerald-500/10 border border-emerald-500/20 text-emerald-500 text-sm font-semibold rounded-2xl flex items-center gap-2">
-                   <CheckCircle size={16} /> {successMsg}
+                 <div className="fixed top-4 right-4 z-50 flex items-center gap-3 px-6 py-4 rounded-2xl shadow-xl border border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 backdrop-blur-md transition-all duration-300 animate-in fade-in slide-in-from-top-4">
+                   <CheckCircle size={20} />
+                   <span className="text-sm font-semibold">{successMsg}</span>
                  </div>
                )}
 
