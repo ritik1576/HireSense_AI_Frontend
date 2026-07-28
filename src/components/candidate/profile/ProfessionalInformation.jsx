@@ -31,40 +31,21 @@ export default function ProfessionalInformation({ data, errors, onChange, isEdit
           {errors.highestQualification && <p className="text-xs text-destructive">{errors.highestQualification}</p>}
         </div>
 
-        <div className="grid md:grid-cols-2 gap-6">
-          {/* Experience Years */}
-          <div className="space-y-2">
-            <label className="block text-xs font-semibold text-foreground/80">Years of Experience <span className="text-destructive">*</span></label>
-            <input
-              type="text"
-              name="experience"
-              value={data.experience !== undefined ? data.experience : ''}
-              onChange={handleInputChange}
-              className={`w-full bg-surface-strong/30 border ${
-                errors.experience ? 'border-destructive' : 'border-border/50'
-              } rounded-xl px-4 py-2.5 text-sm text-foreground focus:outline-none focus:border-primary/50 transition-colors disabled:opacity-60 disabled:cursor-not-allowed`}
-              placeholder="e.g. 3.5"
-              disabled={!isEditMode}
-            />
-            {errors.experience && <p className="text-xs text-destructive">{errors.experience}</p>}
-          </div>
-
-          {/* Expected Salary */}
-          <div className="space-y-2">
-            <label className="block text-xs font-semibold text-foreground/80">Expected Salary (Annual, USD) <span className="text-destructive">*</span></label>
-            <input
-              type="text"
-              name="expectedSalary"
-              value={data.expectedSalary !== undefined ? data.expectedSalary : ''}
-              onChange={handleInputChange}
-              className={`w-full bg-surface-strong/30 border ${
-                errors.expectedSalary ? 'border-destructive' : 'border-border/50'
-              } rounded-xl px-4 py-2.5 text-sm text-foreground focus:outline-none focus:border-primary/50 transition-colors disabled:opacity-60 disabled:cursor-not-allowed`}
-              placeholder="e.g. 95000"
-              disabled={!isEditMode}
-            />
-            {errors.expectedSalary && <p className="text-xs text-destructive">{errors.expectedSalary}</p>}
-          </div>
+        {/* Experience Years */}
+        <div className="space-y-2">
+          <label className="block text-xs font-semibold text-foreground/80">Years of Experience <span className="text-destructive">*</span></label>
+          <input
+            type="text"
+            name="experience"
+            value={data.experience !== undefined ? data.experience : ''}
+            onChange={handleInputChange}
+            className={`w-full bg-surface-strong/30 border ${
+              errors.experience ? 'border-destructive' : 'border-border/50'
+            } rounded-xl px-4 py-2.5 text-sm text-foreground focus:outline-none focus:border-primary/50 transition-colors disabled:opacity-60 disabled:cursor-not-allowed`}
+            placeholder="e.g. 3.5"
+            disabled={!isEditMode}
+          />
+          {errors.experience && <p className="text-xs text-destructive">{errors.experience}</p>}
         </div>
       </div>
     </div>

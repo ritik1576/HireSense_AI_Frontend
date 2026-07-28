@@ -2,10 +2,10 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { 
   Building2, MapPin, Briefcase, DollarSign, 
-  Clock, GraduationCap, Users, Calendar, Sparkles, ChevronRight
+  Clock, GraduationCap, Users, Calendar, Sparkles, ChevronRight, Bookmark
 } from 'lucide-react';
 
-export default function JobCard({ job }) {
+export default function JobCard({ job, isSaved = false, onToggleSave }) {
   const {
     id,
     title,
@@ -26,6 +26,15 @@ export default function JobCard({ job }) {
     company_name, // Flat fallback
     company_logo, // Flat fallback
   } = job;
+
+  const jobId = job.id ?? job.job_id;
+
+  console.log("Saved Job:", job);
+  console.log("Resolved Job ID:", jobId);
+
+  if (!jobId) {
+    console.warn("JobCard: Missing job ID for job", job);
+  }
 
   // Derive company name and logo
   const displayCompanyName = company_name || Company?.name || Recruiter?.company_name || 'Confidential Company';
@@ -66,16 +75,35 @@ export default function JobCard({ job }) {
             <h3 className="font-semibold text-foreground truncate text-base group-hover:text-primary transition-colors">
               {title}
             </h3>
-            {status === 'OPEN' && (
-              <span className="shrink-0 bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">
-                Active
-              </span>
-            )}
-            {status && status !== 'OPEN' && (
-              <span className="shrink-0 bg-surface-strong/50 text-foreground/70 border border-border/50 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">
-                {status}
-              </span>
-            )}
+            <div className="flex items-center gap-2">
+              {status === 'OPEN' && (
+                <span className="shrink-0 bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">
+                  Active
+                </span>
+              )}
+              {status && status !== 'OPEN' && (
+                <span className="shrink-0 bg-surface-strong/50 text-foreground/70 border border-border/50 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">
+                  {status}
+                </span>
+              )}
+              {onToggleSave && (
+                <button 
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    onToggleSave(job);
+                  }}
+                  className={`p-1.5 rounded-lg border transition-all ${
+                    isSaved 
+                      ? 'bg-primary/10 text-primary border-primary/20 hover:bg-primary/20 hover:border-primary/30' 
+                      : 'bg-surface-strong/30 text-foreground/40 border-border/40 hover:bg-surface-strong/60 hover:text-foreground/70'
+                  }`}
+                  title={isSaved ? "Remove from saved jobs" : "Save job"}
+                >
+                  <Bookmark size={16} className={isSaved ? "fill-current" : ""} />
+                </button>
+              )}
+            </div>
           </div>
           <p className="text-sm text-foreground/60 truncate mt-0.5 font-medium">
             {displayCompanyName}
@@ -149,15 +177,22 @@ export default function JobCard({ job }) {
       {/* Footer / Action */}
       <div className="pt-4 border-t border-border/30 mt-auto flex items-center justify-between">
         <span className="text-[10px] text-foreground/40 uppercase tracking-wide font-semibold">
-          Job ID: #{id}
+          Job ID: #{jobId || 'N/A'}
         </span>
-        <Link 
-          to={`/candidate/jobs/${id}`}
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-primary-focus transition-colors"
-        >
-          View Details
-          <ChevronRight size={16} className="group-hover:translate-x-1 transition-transform" />
-        </Link>
+        {jobId ? (
+          <Link 
+            to={`/candidate/jobs/${jobId}`}
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-primary-focus transition-colors"
+          >
+            View Details
+            <ChevronRight size={16} className="group-hover:translate-x-1 transition-transform" />
+          </Link>
+        ) : (
+          <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-foreground/30 cursor-not-allowed">
+            View Details
+            <ChevronRight size={16} />
+          </span>
+        )}
       </div>
     </div>
   );

@@ -23,10 +23,8 @@ export default function Profile() {
     firstName: '',
     lastName: '',
     phone: '',
-    currentLocation: '',
     highestQualification: '',
     experience: '',
-    expectedSalary: '',
     skills: '',
     email: ''
   });
@@ -44,24 +42,21 @@ export default function Profile() {
   const mapBackendToFrontend = (data) => {
     if (!data) return {};
 
-    // Fallback: If firstName and lastName are missing but fullName exists, split it
-    let firstName = data.firstName || '';
-    let lastName = data.lastName || '';
-    if (!firstName && !lastName && data.fullName) {
+    let firstName = '';
+    let lastName = '';
+    if (data.fullName) {
       const parts = data.fullName.trim().split(/\s+/);
       firstName = parts[0] || '';
       lastName = parts.slice(1).join(' ') || '';
     }
 
     return {
-      firstName: data.first_name || data.firstName || firstName,
-      lastName: data.last_name || data.lastName || lastName,
+      firstName: firstName,
+      lastName: lastName,
       phone: data.phone || '',
-      currentLocation: data.current_location || data.currentLocation || '',
-      highestQualification: data.education_level || data.education || data.highestQualification || '',
-      experience: data.experience_years !== undefined ? data.experience_years : (data.experience !== undefined ? data.experience : ''),
-      expectedSalary: data.expected_ctc !== undefined ? data.expected_ctc : (data.expected_salary !== undefined ? data.expected_salary : (data.expectedSalary !== undefined ? data.expectedSalary : '')),
-      skills: data.headline || data.skills || '',
+      highestQualification: data.highestQualification || '',
+      experience: data.experience !== undefined && data.experience !== null ? Number(data.experience) : '',
+      skills: data.skills || '',
       email: data.email || ''
     };
   };
@@ -152,7 +147,7 @@ export default function Profile() {
     const newErrors = {};
 
     // Required fields check (excluding phone to handle custom phone error format)
-    const required = ['firstName', 'lastName', 'currentLocation', 'highestQualification', 'experience', 'expectedSalary', 'skills'];
+    const required = ['firstName', 'lastName', 'highestQualification', 'experience', 'skills'];
     required.forEach((field) => {
       const val = formData[field];
       if (val === undefined || val === null || String(val).trim() === '') {
@@ -169,12 +164,6 @@ export default function Profile() {
     if (formData.experience !== undefined && formData.experience !== '') {
       if (isNaN(Number(formData.experience)) || Number(formData.experience) < 0) {
         newErrors.experience = 'Experience must be a positive number.';
-      }
-    }
-
-    if (formData.expectedSalary !== undefined && formData.expectedSalary !== '') {
-      if (isNaN(Number(formData.expectedSalary)) || Number(formData.expectedSalary) < 0) {
-        newErrors.expectedSalary = 'Expected salary must be a positive number.';
       }
     }
 
@@ -201,48 +190,11 @@ export default function Profile() {
       return;
     }
 
-    // Calculate only modified fields
-    const modifiedFields = {};
-    let hasChanges = false;
-
-    Object.keys(formData).forEach((key) => {
-      const origVal = originalData[key];
-      const currentVal = formData[key];
-
-      // Comparison check (handles numeric vs string checks elegantly)
-      const origStr = origVal !== undefined && origVal !== null ? String(origVal).trim() : '';
-      const currStr = currentVal !== undefined && currentVal !== null ? String(currentVal).trim() : '';
-
-      if (origStr !== currStr) {
-        hasChanges = true;
-        // Map keys to match backend expected schema (both styles for maximum compatibility)
-        if (key === 'experience') {
-          modifiedFields.experience = Number(currentVal);
-          modifiedFields.experience_years = Number(currentVal);
-        } else if (key === 'expectedSalary') {
-          modifiedFields.expectedSalary = Number(currentVal);
-          modifiedFields.expected_salary = Number(currentVal);
-          modifiedFields.expected_ctc = Number(currentVal);
-        } else if (key === 'highestQualification') {
-          modifiedFields.highestQualification = currentVal;
-          modifiedFields.education_level = currentVal;
-          modifiedFields.education = currentVal;
-        } else if (key === 'skills') {
-          modifiedFields.skills = currentVal;
-          modifiedFields.headline = currentVal;
-        } else if (key === 'firstName') {
-          modifiedFields.firstName = currentVal;
-          modifiedFields.first_name = currentVal;
-        } else if (key === 'lastName') {
-          modifiedFields.lastName = currentVal;
-          modifiedFields.last_name = currentVal;
-        } else if (key === 'currentLocation') {
-          modifiedFields.currentLocation = currentVal;
-          modifiedFields.current_location = currentVal;
-        } else {
-          modifiedFields[key] = currentVal;
-        }
-      }
+    // Check if there are changes
+    const hasChanges = Object.keys(formData).some((key) => {
+      const origStr = originalData[key] !== undefined && originalData[key] !== null ? String(originalData[key]).trim() : '';
+      const currStr = formData[key] !== undefined && formData[key] !== null ? String(formData[key]).trim() : '';
+      return origStr !== currStr;
     });
 
     if (!hasChanges) {
@@ -250,11 +202,24 @@ export default function Profile() {
       return;
     }
 
+    const payload = {
+      first_name: formData.firstName,
+      last_name: formData.lastName,
+      phone: formData.phone,
+      experience: formData.experience !== '' ? Number(formData.experience) : null,
+      education: formData.highestQualification,
+      skills: formData.skills
+    };
+
+    console.log("Final payload before sending:", payload);
+
     try {
       setSaving(true);
-      const result = await updateCandidateProfile(modifiedFields);
-      if (result) {
-        const formatted = mapBackendToFrontend(result);
+      await updateCandidateProfile(payload);
+      
+      const profileData = await getCandidateProfile();
+      if (profileData) {
+        const formatted = mapBackendToFrontend(profileData);
         setOriginalData(formatted);
         setFormData(formatted);
         setIsEditMode(false);
@@ -354,10 +319,8 @@ export default function Profile() {
                     firstName: firstName,
                     lastName: lastName,
                     phone: initialUser.phone || '',
-                    currentLocation: '',
                     highestQualification: initialUser.highestQualification || '',
                     experience: initialUser.experience !== undefined ? String(initialUser.experience) : '',
-                    expectedSalary: '',
                     skills: '',
                     email: initialUser.email || ''
                   };

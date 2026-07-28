@@ -5,13 +5,20 @@ import PageHeader from '../../components/common/PageHeader';
 import JobSearch from '../../components/candidate/jobs/JobSearch';
 import JobFilters from '../../components/candidate/jobs/JobFilters';
 import JobList from '../../components/candidate/jobs/JobList';
-import { getJobs } from '../../services/jobService';
-import { AlertCircle, RefreshCw, Briefcase } from 'lucide-react';
+import { getJobs, getSavedJobs, saveJob, removeSavedJob } from '../../services/jobService';
+import { AlertCircle, RefreshCw, Briefcase, CheckCircle } from 'lucide-react';
 
 export default function Jobs() {
   const [jobs, setJobs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [savedJobIds, setSavedJobIds] = useState([]);
+  const [toast, setToast] = useState(null);
+
+  const showToast = (type, message) => {
+    setToast({ type, message });
+    setTimeout(() => setToast(null), 3000);
+  };
   
   // Filtering and search state
   const [searchTerm, setSearchTerm] = useState('');
@@ -26,8 +33,13 @@ export default function Jobs() {
     try {
       setLoading(true);
       setError(null);
-      const data = await getJobs();
-      setJobs(Array.isArray(data) ? data : []);
+      const [jobsData, savedData] = await Promise.all([
+        getJobs(),
+        getSavedJobs()
+      ]);
+      setJobs(Array.isArray(jobsData) ? jobsData : []);
+      const savedList = Array.isArray(savedData) ? savedData : [];
+      setSavedJobIds(savedList.map(j => j.id ?? j.job_id ?? j._id));
     } catch (err) {
       setError(err.message || 'Failed to load jobs.');
     } finally {
@@ -85,6 +97,30 @@ export default function Jobs() {
     });
   };
 
+  const handleToggleSave = async (job) => {
+    const jobId = job.id ?? job.job_id ?? job._id;
+    const isSaved = savedJobIds.includes(jobId);
+    
+    try {
+      if (isSaved) {
+        setSavedJobIds(prev => prev.filter(id => id !== jobId));
+        await removeSavedJob(jobId);
+        showToast('success', 'Job removed from saved jobs.');
+      } else {
+        setSavedJobIds(prev => [...prev, jobId]);
+        await saveJob(jobId);
+        showToast('success', 'Job saved successfully!');
+      }
+    } catch (err) {
+      if (isSaved) {
+        setSavedJobIds(prev => [...prev, jobId]);
+      } else {
+        setSavedJobIds(prev => prev.filter(id => id !== jobId));
+      }
+      showToast('error', err.message || 'Failed to toggle save status.');
+    }
+  };
+
   // ── Error state ─────────────────────────────────────
   if (error) {
     return (
@@ -121,6 +157,16 @@ export default function Jobs() {
   return (
     <CandidateLayout>
       <PageContainer>
+        {toast && (
+          <div className={`fixed top-4 right-4 z-50 flex items-center gap-3 px-6 py-4 rounded-2xl shadow-xl border backdrop-blur-md transition-all duration-300 animate-in fade-in slide-in-from-top-4 ${
+            toast.type === 'success' 
+              ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-600 dark:text-emerald-400' 
+              : 'bg-destructive/10 border-destructive/20 text-destructive'
+          }`}>
+            {toast.type === 'success' ? <CheckCircle size={20} /> : <AlertCircle size={20} />}
+            <span className="text-sm font-semibold">{toast.message}</span>
+          </div>
+        )}
         <PageHeader
           title="Explore Jobs"
           subtitle="Find your next career opportunity matched to your skills."
@@ -159,6 +205,8 @@ export default function Jobs() {
               jobs={filteredJobs} 
               loading={loading} 
               onClearFilters={handleClearFilters}
+              savedJobIds={savedJobIds}
+              onToggleSave={handleToggleSave}
             />
           </section>
         </div>

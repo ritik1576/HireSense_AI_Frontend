@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, Link, useLocation } from 'react-router-dom';
 import { 
   LayoutDashboard, Users, FileText, BrainCircuit, 
-  Calendar, BarChart3, UserCircle, LogOut, Briefcase, Building2, Settings
+  Calendar, BarChart3, UserCircle, LogOut, Briefcase, Building2, Settings, Bell
 } from 'lucide-react';
 import { getProfile, logoutUser } from '../services/authService';
 import logo from '../assets/logo_cropped.png';
@@ -41,6 +41,7 @@ export default function RecruiterLayout({ children }) {
     { name: 'Jobs', icon: Briefcase, path: '/recruiter/jobs' },
     { name: 'Interviews', icon: Calendar, path: '/recruiter/interviews' },
     { name: 'Analytics', icon: BarChart3, path: '/recruiter/analytics' },
+    { name: 'Notifications', icon: Bell, path: '/recruiter/notifications' },
     { name: 'Company Profile', icon: Building2, path: '/recruiter/company-profile' },
     { name: 'Settings', icon: Settings, path: '/recruiter/settings' },
   ];
