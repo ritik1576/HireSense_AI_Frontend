@@ -38,10 +38,16 @@ export default function Jobs() {
           employment_type: employmentType || undefined
         };
 
-        const result = await getMyJobs(params);
-        if (isMounted && result) {
-          setJobs(result.jobs || []);
-          setPagination(result.pagination || { page: 1, limit: 10, total: 0, totalPages: 1 });
+        const response = await getMyJobs(params);
+        console.log("API Response:", response);
+
+        if (isMounted && response) {
+          const jobs = response?.data?.data?.jobs ?? [];
+          const pagination = response?.data?.data?.pagination ?? { page: 1, limit: 10, total: 0, totalPages: 1 };
+          console.log("Mapped Jobs:", jobs);
+          
+          setJobs(jobs);
+          setPagination(pagination);
         }
       } catch (err) {
         if (isMounted) {
@@ -165,6 +171,7 @@ export default function Jobs() {
                     <th className="px-6 py-4 font-medium">Company</th>
                     <th className="px-6 py-4 font-medium">Location</th>
                     <th className="px-6 py-4 font-medium">Salary</th>
+                    <th className="px-6 py-4 font-medium text-center">Vacancies</th>
                     <th className="px-6 py-4 font-medium text-center">Applications</th>
                     <th className="px-6 py-4 font-medium">Created Date</th>
                     <th className="px-6 py-4 font-medium">Status</th>
@@ -178,15 +185,36 @@ export default function Jobs() {
                         <Link to={`/recruiter/jobs/${job.id}`} className="hover:text-primary transition-colors">
                           {job.title}
                         </Link>
+                        <div className="text-[10px] text-foreground/50 font-medium mt-0.5 uppercase tracking-wider">
+                          {job.employment_type || job.employmentType || 'Not Available'}
+                        </div>
                       </td>
                       <td className="px-6 py-4 text-foreground/80 font-medium">
-                        {job.Company?.company_name || 'Your Company'}
+                        <div className="flex items-center gap-2">
+                          {(job.company?.logo_url || job.Company?.logo_url) ? (
+                            <img 
+                              src={job.company?.logo_url || job.Company?.logo_url} 
+                              alt="Logo" 
+                              className="h-6 w-6 rounded bg-surface object-contain border border-border/30 p-0.5" 
+                            />
+                          ) : (
+                            <div className="h-6 w-6 rounded bg-primary/10 text-primary flex items-center justify-center border border-primary/20 text-[10px]">
+                              CP
+                            </div>
+                          )}
+                          <span>{job.company?.company_name || job.Company?.company_name || 'Not Available'}</span>
+                        </div>
                       </td>
                       <td className="px-6 py-4 text-foreground/70 font-medium">
-                        <span className="flex items-center gap-1.5">
-                          <MapPin size={14} className="text-foreground/40" />
-                          {job.location}
-                        </span>
+                        <div className="flex flex-col">
+                          <span className="flex items-center gap-1.5">
+                            <MapPin size={14} className="text-foreground/40" />
+                            {job.location || 'Not Available'}
+                          </span>
+                          <span className="text-[10px] text-foreground/50 ml-5 mt-0.5">
+                            {job.work_mode || job.workMode || 'Not Available'}
+                          </span>
+                        </div>
                       </td>
                       <td className="px-6 py-4 text-foreground/70 font-medium">
                         <span className="flex items-center gap-1">
@@ -194,16 +222,19 @@ export default function Jobs() {
                           {job.salary_max ? `${job.salary_min} - ${job.salary_max}` : `${job.salary_min}`}
                         </span>
                       </td>
+                      <td className="px-6 py-4 text-center text-foreground/70 font-semibold">
+                        {job.vacancies !== undefined && job.vacancies !== null ? job.vacancies : 'Not Available'}
+                      </td>
                       <td className="px-6 py-4 text-center text-primary font-semibold">
                         <span className="flex items-center justify-center gap-1">
                           <Users size={14} className="opacity-70" />
-                          {job.applicationsCount}
+                          {job.applicationsCount !== undefined && job.applicationsCount !== null ? job.applicationsCount : 0}
                         </span>
                       </td>
                       <td className="px-6 py-4 text-foreground/60 text-xs font-medium">
                         <span className="flex items-center gap-1.5">
                           <Calendar size={14} className="opacity-60" />
-                          {new Date(job.createdAt).toLocaleDateString()}
+                          {new Date(job.created_at || job.createdAt).toLocaleDateString()}
                         </span>
                       </td>
                       <td className="px-6 py-4">

@@ -106,7 +106,7 @@ export const getMyJobs = async (params = {}) => {
   try {
     const response = await api.get('/jobs/my', { params });
     console.log('GET MY JOBS RESPONSE:\n', response.data);
-    return mapResponse(response);
+    return response;
   } catch (error) {
     const errorMessage = error.response?.data?.message || error.response?.data?.error || error.message || 'Failed to fetch my jobs';
     console.error('GET MY JOBS ERROR:\n', errorMessage, error.response?.data);
