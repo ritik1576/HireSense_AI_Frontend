@@ -6,7 +6,7 @@ import {
   Upload, Search, Plus, Sparkles, TrendingUp, Clock, Target, ArrowRight,
   CheckCircle2, AlertTriangle, FileCheck, Activity, Briefcase, Building2, Settings, Bell, RefreshCw
 } from 'lucide-react';
-import { getProfile, logoutUser } from '../services/authService';
+import { logoutUser } from '../services/authService';
 import { 
   getDashboardStats, 
   getDashboardPipeline, 
@@ -15,9 +15,10 @@ import {
   getDashboardInterviews
 } from '../services/dashboardService';
 import logo from '../assets/logo_cropped.png';
+import { useRecruiter } from '../contexts/RecruiterContext';
 
 export default function Dashboard() {
-  const [user, setUser] = useState(null);
+  const { user, fetchProfileData } = useRecruiter();
   
   // Dashboard states EXACTLY as requested
   const [statsData, setStatsData] = useState({});
@@ -38,11 +39,10 @@ export default function Dashboard() {
       try {
         setLoading(true);
         setError(null);
-        // Fetch user profile first
-        const userRes = await getProfile();
-        if (isMounted) setUser(userRes?.user || userRes?.data || userRes);
+        // Fetch user profile from context first
+        await fetchProfileData();
 
-        // Call all five APIs using Promise.all
+        // Call all four APIs using Promise.all
         const [statsRes, pipelineRes, candidatesRes, performanceRes, interviewsRes] = await Promise.all([
           getDashboardStats(),
           getDashboardPipeline(),
@@ -77,7 +77,7 @@ export default function Dashboard() {
 
     loadDashboardData();
     return () => { isMounted = false; };
-  }, [navigate, retryTrigger]);
+  }, [navigate, retryTrigger, fetchProfileData]);
 
   const handleLogout = async () => {
     await logoutUser();

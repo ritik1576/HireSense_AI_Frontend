@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import RecruiterLayout from '../../layouts/RecruiterLayout';
 import { UserCircle, Mail, Briefcase, Phone, Globe, Building2, MapPin, CheckCircle, ShieldAlert, AlertTriangle, RefreshCw, Save } from 'lucide-react';
-import { getRecruiterProfile, updateRecruiterProfile } from '../../services/recruiterService';
+import { useRecruiter } from '../../contexts/RecruiterContext';
 
 export default function Profile() {
+  const { recruiterProfile, fetchProfileData, updateProfile } = useRecruiter();
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -32,21 +33,23 @@ export default function Profile() {
       try {
         setLoading(true);
         setError(null);
-        const data = await getRecruiterProfile();
-        if (isMounted && data) {
-          setProfile(data);
+        // Force-fetch fresh profile details on mount/retry
+        const data = await fetchProfileData(true);
+        const resolvedProfile = data?.recruiterProfile || data;
+        if (isMounted && resolvedProfile) {
+          setProfile(resolvedProfile);
           setFormData({
-            phone: data.recruiter?.phone || '',
-            designation: data.recruiter?.designation || '',
-            company_name: data.company?.company_name || '',
-            website: data.company?.website || '',
-            industry: data.company?.industry || '',
-            company_size: data.company?.company_size || '',
-            address: data.company?.address || '',
-            city: data.company?.city || '',
-            state: data.company?.state || '',
-            country: data.company?.country || '',
-            logo_url: data.company?.logo_url || ''
+            phone: resolvedProfile.recruiter?.phone || '',
+            designation: resolvedProfile.recruiter?.designation || '',
+            company_name: resolvedProfile.company?.company_name || '',
+            website: resolvedProfile.company?.website || '',
+            industry: resolvedProfile.company?.industry || '',
+            company_size: resolvedProfile.company?.company_size || '',
+            address: resolvedProfile.company?.address || '',
+            city: resolvedProfile.company?.city || '',
+            state: resolvedProfile.company?.state || '',
+            country: resolvedProfile.company?.country || '',
+            logo_url: resolvedProfile.company?.logo_url || ''
           });
         }
       } catch (err) {
@@ -60,7 +63,7 @@ export default function Profile() {
 
     fetchProfile();
     return () => { isMounted = false; };
-  }, [retryTrigger]);
+  }, [retryTrigger, fetchProfileData]);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -75,7 +78,7 @@ export default function Profile() {
     try {
       setSaving(true);
       setSuccessMsg('');
-      const updated = await updateRecruiterProfile(formData);
+      const updated = await updateProfile(formData);
       setProfile(updated);
       setSuccessMsg('Profile updated successfully!');
       setTimeout(() => setSuccessMsg(''), 4000);

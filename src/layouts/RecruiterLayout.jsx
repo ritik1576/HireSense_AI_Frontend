@@ -4,29 +4,27 @@ import {
   LayoutDashboard, Users, FileText, BrainCircuit, 
   Calendar, BarChart3, UserCircle, LogOut, Briefcase, Building2, Settings, Bell
 } from 'lucide-react';
-import { getProfile, logoutUser } from '../services/authService';
+import { logoutUser } from '../services/authService';
 import logo from '../assets/logo_cropped.png';
+import { useRecruiter } from '../contexts/RecruiterContext';
 
 export default function RecruiterLayout({ children }) {
-  const [user, setUser] = useState(null);
+  const { user, fetchProfileData } = useRecruiter();
   const navigate = useNavigate();
   const location = useLocation();
 
   useEffect(() => {
-    let isMounted = true;
-    const fetchUser = async () => {
+    const init = async () => {
       try {
-        const userRes = await getProfile();
-        if (isMounted) setUser(userRes?.user || userRes?.data || userRes);
+        await fetchProfileData();
       } catch (err) {
         if (err?.response?.status === 401) {
           navigate('/login');
         }
       }
     };
-    fetchUser();
-    return () => { isMounted = false; };
-  }, [navigate]);
+    init();
+  }, [fetchProfileData, navigate]);
 
   const handleLogout = async () => {
     await logoutUser();

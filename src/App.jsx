@@ -12,6 +12,7 @@ import ProtectedRoute from './components/ProtectedRoute';
 import RoleProtectedRoute from './components/RoleProtectedRoute';
 import Unauthorized from './pages/auth/Unauthorized';
 import ChangePassword from './pages/auth/ChangePassword';
+import { RecruiterProvider } from './contexts/RecruiterContext';
 import './App.css';
 
 // Recruiter Pages
@@ -57,195 +58,197 @@ function AdminDashboard() {
 
 function App() {
   return (
-    <Router>
-      <Routes>
-        <Route path="/" element={<Landing />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
-        <Route path="/register/recruiter" element={<RecruiterRegister />} />
-        <Route path="/register/candidate" element={<CandidateRegister />} />
-        <Route path="/unauthorized" element={<Unauthorized />} />
-        
-        {/* Dashboards */}
-        <Route path="/dashboard" element={
-          <RoleProtectedRoute allowedRoles={['ADMIN', 'RECRUITER']}>
-            <Dashboard />
-          </RoleProtectedRoute>
-        } />
-        
-        <Route path="/candidate-dashboard" element={
-          <RoleProtectedRoute allowedRoles={['CANDIDATE']}>
-            <CandidateDashboard />
-          </RoleProtectedRoute>
-        } />
-        <Route path="/candidate/dashboard" element={
-          <RoleProtectedRoute allowedRoles={['CANDIDATE']}>
-            <CandidateDashboard />
-          </RoleProtectedRoute>
-        } />
-        <Route path="/admin/dashboard" element={
-          <RoleProtectedRoute allowedRoles={['ADMIN']}>
-            <AdminDashboard />
-          </RoleProtectedRoute>
-        } />
+    <RecruiterProvider>
+      <Router>
+        <Routes>
+          <Route path="/" element={<Landing />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/register/recruiter" element={<RecruiterRegister />} />
+          <Route path="/register/candidate" element={<CandidateRegister />} />
+          <Route path="/unauthorized" element={<Unauthorized />} />
+          
+          {/* Dashboards */}
+          <Route path="/dashboard" element={
+            <RoleProtectedRoute allowedRoles={['ADMIN', 'RECRUITER']}>
+              <Dashboard />
+            </RoleProtectedRoute>
+          } />
+          
+          <Route path="/candidate-dashboard" element={
+            <RoleProtectedRoute allowedRoles={['CANDIDATE']}>
+              <CandidateDashboard />
+            </RoleProtectedRoute>
+          } />
+          <Route path="/candidate/dashboard" element={
+            <RoleProtectedRoute allowedRoles={['CANDIDATE']}>
+              <CandidateDashboard />
+            </RoleProtectedRoute>
+          } />
+          <Route path="/admin/dashboard" element={
+            <RoleProtectedRoute allowedRoles={['ADMIN']}>
+              <AdminDashboard />
+            </RoleProtectedRoute>
+          } />
 
-        {/* Legacy / Shared Routes */}
-        <Route path="/candidates" element={
-          <RoleProtectedRoute allowedRoles={['ADMIN', 'RECRUITER']}>
-            <Candidates />
-          </RoleProtectedRoute>
-        } />
-        <Route path="/resume-upload" element={
-          <RoleProtectedRoute allowedRoles={['ADMIN', 'RECRUITER']}>
-            <ResumeUpload />
-          </RoleProtectedRoute>
-        } />
-        <Route path="/profile" element={
-          <ProtectedRoute>
-            <Profile />
-          </ProtectedRoute>
-        } />
-        <Route path="/profile/change-password" element={
-          <ProtectedRoute>
-            <ChangePassword />
-          </ProtectedRoute>
-        } />
+          {/* Legacy / Shared Routes */}
+          <Route path="/candidates" element={
+            <RoleProtectedRoute allowedRoles={['ADMIN', 'RECRUITER']}>
+              <Candidates />
+            </RoleProtectedRoute>
+          } />
+          <Route path="/resume-upload" element={
+            <RoleProtectedRoute allowedRoles={['ADMIN', 'RECRUITER']}>
+              <ResumeUpload />
+            </RoleProtectedRoute>
+          } />
+          <Route path="/profile" element={
+            <ProtectedRoute>
+              <Profile />
+            </ProtectedRoute>
+          } />
+          <Route path="/profile/change-password" element={
+            <ProtectedRoute>
+              <ChangePassword />
+            </ProtectedRoute>
+          } />
 
-        {/* Recruiter Routes */}
-        <Route path="/recruiter/candidates" element={
-          <RoleProtectedRoute allowedRoles={['ADMIN', 'RECRUITER']}>
-            <RecruiterCandidates />
-          </RoleProtectedRoute>
-        } />
-        <Route path="/recruiter/candidates/:id" element={
-          <RoleProtectedRoute allowedRoles={['ADMIN', 'RECRUITER']}>
-            <RecruiterCandidateDetails />
-          </RoleProtectedRoute>
-        } />
-        <Route path="/recruiter/resume-screening" element={
-          <RoleProtectedRoute allowedRoles={['ADMIN', 'RECRUITER']}>
-            <RecruiterResumeScreening />
-          </RoleProtectedRoute>
-        } />
-        <Route path="/recruiter/ai-matching" element={
-          <RoleProtectedRoute allowedRoles={['ADMIN', 'RECRUITER']}>
-            <RecruiterAIMatching />
-          </RoleProtectedRoute>
-        } />
-        <Route path="/recruiter/jobs" element={
-          <RoleProtectedRoute allowedRoles={['ADMIN', 'RECRUITER']}>
-            <RecruiterJobs />
-          </RoleProtectedRoute>
-        } />
-        <Route path="/recruiter/jobs/:id" element={
-          <RoleProtectedRoute allowedRoles={['ADMIN', 'RECRUITER']}>
-            <RecruiterJobDetails />
-          </RoleProtectedRoute>
-        } />
-        <Route path="/recruiter/jobs/:jobId/applications" element={
-          <RoleProtectedRoute allowedRoles={['ADMIN', 'RECRUITER']}>
-            <RecruiterJobApplications />
-          </RoleProtectedRoute>
-        } />
-        <Route path="/recruiter/applications/:applicationId" element={
-          <RoleProtectedRoute allowedRoles={['ADMIN', 'RECRUITER']}>
-            <RecruiterApplicantDetails />
-          </RoleProtectedRoute>
-        } />
-        <Route path="/recruiter/interviews" element={
-          <RoleProtectedRoute allowedRoles={['ADMIN', 'RECRUITER']}>
-            <RecruiterInterviews />
-          </RoleProtectedRoute>
-        } />
-        <Route path="/recruiter/analytics" element={
-          <RoleProtectedRoute allowedRoles={['ADMIN', 'RECRUITER']}>
-            <RecruiterAnalytics />
-          </RoleProtectedRoute>
-        } />
-        <Route path="/recruiter/company-profile" element={
-          <RoleProtectedRoute allowedRoles={['ADMIN', 'RECRUITER']}>
-            <RecruiterCompanyProfile />
-          </RoleProtectedRoute>
-        } />
-        <Route path="/recruiter/profile" element={
-          <RoleProtectedRoute allowedRoles={['ADMIN', 'RECRUITER']}>
-            <RecruiterProfile />
-          </RoleProtectedRoute>
-        } />
-        <Route path="/recruiter/settings" element={
-          <RoleProtectedRoute allowedRoles={['ADMIN', 'RECRUITER']}>
-            <RecruiterSettings />
-          </RoleProtectedRoute>
-        } />
-        <Route path="/recruiter/notifications" element={
-          <RoleProtectedRoute allowedRoles={['ADMIN', 'RECRUITER']}>
-            <RecruiterNotifications />
-          </RoleProtectedRoute>
-        } />
+          {/* Recruiter Routes */}
+          <Route path="/recruiter/candidates" element={
+            <RoleProtectedRoute allowedRoles={['ADMIN', 'RECRUITER']}>
+              <RecruiterCandidates />
+            </RoleProtectedRoute>
+          } />
+          <Route path="/recruiter/candidates/:id" element={
+            <RoleProtectedRoute allowedRoles={['ADMIN', 'RECRUITER']}>
+              <RecruiterCandidateDetails />
+            </RoleProtectedRoute>
+          } />
+          <Route path="/recruiter/resume-screening" element={
+            <RoleProtectedRoute allowedRoles={['ADMIN', 'RECRUITER']}>
+              <RecruiterResumeScreening />
+            </RoleProtectedRoute>
+          } />
+          <Route path="/recruiter/ai-matching" element={
+            <RoleProtectedRoute allowedRoles={['ADMIN', 'RECRUITER']}>
+              <RecruiterAIMatching />
+            </RoleProtectedRoute>
+          } />
+          <Route path="/recruiter/jobs" element={
+            <RoleProtectedRoute allowedRoles={['ADMIN', 'RECRUITER']}>
+              <RecruiterJobs />
+            </RoleProtectedRoute>
+          } />
+          <Route path="/recruiter/jobs/:id" element={
+            <RoleProtectedRoute allowedRoles={['ADMIN', 'RECRUITER']}>
+              <RecruiterJobDetails />
+            </RoleProtectedRoute>
+          } />
+          <Route path="/recruiter/jobs/:jobId/applications" element={
+            <RoleProtectedRoute allowedRoles={['ADMIN', 'RECRUITER']}>
+              <RecruiterJobApplications />
+            </RoleProtectedRoute>
+          } />
+          <Route path="/recruiter/applications/:applicationId" element={
+            <RoleProtectedRoute allowedRoles={['ADMIN', 'RECRUITER']}>
+              <RecruiterApplicantDetails />
+            </RoleProtectedRoute>
+          } />
+          <Route path="/recruiter/interviews" element={
+            <RoleProtectedRoute allowedRoles={['ADMIN', 'RECRUITER']}>
+              <RecruiterInterviews />
+            </RoleProtectedRoute>
+          } />
+          <Route path="/recruiter/analytics" element={
+            <RoleProtectedRoute allowedRoles={['ADMIN', 'RECRUITER']}>
+              <RecruiterAnalytics />
+            </RoleProtectedRoute>
+          } />
+          <Route path="/recruiter/company-profile" element={
+            <RoleProtectedRoute allowedRoles={['ADMIN', 'RECRUITER']}>
+              <RecruiterCompanyProfile />
+            </RoleProtectedRoute>
+          } />
+          <Route path="/recruiter/profile" element={
+            <RoleProtectedRoute allowedRoles={['ADMIN', 'RECRUITER']}>
+              <RecruiterProfile />
+            </RoleProtectedRoute>
+          } />
+          <Route path="/recruiter/settings" element={
+            <RoleProtectedRoute allowedRoles={['ADMIN', 'RECRUITER']}>
+              <RecruiterSettings />
+            </RoleProtectedRoute>
+          } />
+          <Route path="/recruiter/notifications" element={
+            <RoleProtectedRoute allowedRoles={['ADMIN', 'RECRUITER']}>
+              <RecruiterNotifications />
+            </RoleProtectedRoute>
+          } />
 
-        {/* Candidate Routes */}
-        <Route path="/candidate/my-profile" element={
-          <RoleProtectedRoute allowedRoles={['CANDIDATE']}>
-            <CandidateProfile />
-          </RoleProtectedRoute>
-        } />
-        <Route path="/candidate/profile" element={
-          <RoleProtectedRoute allowedRoles={['CANDIDATE']}>
-            <CandidateProfile />
-          </RoleProtectedRoute>
-        } />
-        <Route path="/candidate/upload-resume" element={
-          <RoleProtectedRoute allowedRoles={['CANDIDATE']}>
-            <CandidateUploadResume />
-          </RoleProtectedRoute>
-        } />
-        <Route path="/candidate/resume" element={
-          <RoleProtectedRoute allowedRoles={['CANDIDATE']}>
-            <CandidateResume />
-          </RoleProtectedRoute>
-        } />
-        <Route path="/candidate/resume-analysis" element={
-          <RoleProtectedRoute allowedRoles={['CANDIDATE']}>
-            <CandidateResumeAnalysis />
-          </RoleProtectedRoute>
-        } />
-        <Route path="/candidate/jobs" element={
-          <RoleProtectedRoute allowedRoles={['CANDIDATE']}>
-            <CandidateJobs />
-          </RoleProtectedRoute>
-        } />
-        <Route path="/candidate/jobs/:id" element={
-          <RoleProtectedRoute allowedRoles={['CANDIDATE']}>
-            <CandidateJobDetails />
-          </RoleProtectedRoute>
-        } />
-        <Route path="/candidate/applied-jobs" element={
-          <RoleProtectedRoute allowedRoles={['CANDIDATE']}>
-            <CandidateAppliedJobs />
-          </RoleProtectedRoute>
-        } />
-        <Route path="/candidate/saved-jobs" element={
-          <RoleProtectedRoute allowedRoles={['CANDIDATE']}>
-            <CandidateSavedJobs />
-          </RoleProtectedRoute>
-        } />
-        <Route path="/candidate/interview-schedule" element={
-          <RoleProtectedRoute allowedRoles={['CANDIDATE']}>
-            <CandidateInterviewSchedule />
-          </RoleProtectedRoute>
-        } />
-        <Route path="/candidate/notifications" element={
-          <RoleProtectedRoute allowedRoles={['CANDIDATE']}>
-            <CandidateNotifications />
-          </RoleProtectedRoute>
-        } />
-        <Route path="/candidate/settings" element={
-          <RoleProtectedRoute allowedRoles={['CANDIDATE']}>
-            <CandidateSettings />
-          </RoleProtectedRoute>
-        } />
-      </Routes>
-    </Router>
+          {/* Candidate Routes */}
+          <Route path="/candidate/my-profile" element={
+            <RoleProtectedRoute allowedRoles={['CANDIDATE']}>
+              <CandidateProfile />
+            </RoleProtectedRoute>
+          } />
+          <Route path="/candidate/profile" element={
+            <RoleProtectedRoute allowedRoles={['CANDIDATE']}>
+              <CandidateProfile />
+            </RoleProtectedRoute>
+          } />
+          <Route path="/candidate/upload-resume" element={
+            <RoleProtectedRoute allowedRoles={['CANDIDATE']}>
+              <CandidateUploadResume />
+            </RoleProtectedRoute>
+          } />
+          <Route path="/candidate/resume" element={
+            <RoleProtectedRoute allowedRoles={['CANDIDATE']}>
+              <CandidateResume />
+            </RoleProtectedRoute>
+          } />
+          <Route path="/candidate/resume-analysis" element={
+            <RoleProtectedRoute allowedRoles={['CANDIDATE']}>
+              <CandidateResumeAnalysis />
+            </RoleProtectedRoute>
+          } />
+          <Route path="/candidate/jobs" element={
+            <RoleProtectedRoute allowedRoles={['CANDIDATE']}>
+              <CandidateJobs />
+            </RoleProtectedRoute>
+          } />
+          <Route path="/candidate/jobs/:id" element={
+            <RoleProtectedRoute allowedRoles={['CANDIDATE']}>
+              <CandidateJobDetails />
+            </RoleProtectedRoute>
+          } />
+          <Route path="/candidate/applied-jobs" element={
+            <RoleProtectedRoute allowedRoles={['CANDIDATE']}>
+              <CandidateAppliedJobs />
+            </RoleProtectedRoute>
+          } />
+          <Route path="/candidate/saved-jobs" element={
+            <RoleProtectedRoute allowedRoles={['CANDIDATE']}>
+              <CandidateSavedJobs />
+            </RoleProtectedRoute>
+          } />
+          <Route path="/candidate/interview-schedule" element={
+            <RoleProtectedRoute allowedRoles={['CANDIDATE']}>
+              <CandidateInterviewSchedule />
+            </RoleProtectedRoute>
+          } />
+          <Route path="/candidate/notifications" element={
+            <RoleProtectedRoute allowedRoles={['CANDIDATE']}>
+              <CandidateNotifications />
+            </RoleProtectedRoute>
+          } />
+          <Route path="/candidate/settings" element={
+            <RoleProtectedRoute allowedRoles={['CANDIDATE']}>
+              <CandidateSettings />
+            </RoleProtectedRoute>
+          } />
+        </Routes>
+      </Router>
+    </RecruiterProvider>
   );
 }
 

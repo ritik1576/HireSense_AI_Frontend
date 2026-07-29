@@ -283,17 +283,90 @@ export default function ApplicantDetails() {
                   <div className="grid md:grid-cols-3 gap-6">
                     <div>
                       <h4 className="text-xs font-bold text-foreground/50 uppercase tracking-wider mb-2">Projects</h4>
-                      <p className="text-sm text-foreground/75 italic">Refer to attached resume</p>
+                      {app.candidate?.projects && app.candidate.projects.length > 0 ? (
+                        <ul className="list-disc pl-4 text-sm text-foreground/80 space-y-1">
+                          {app.candidate.projects.map((p, idx) => <li key={idx}>{p}</li>)}
+                        </ul>
+                      ) : (
+                        <p className="text-sm text-foreground/75 italic">Refer to attached resume</p>
+                      )}
                     </div>
                     <div>
                       <h4 className="text-xs font-bold text-foreground/50 uppercase tracking-wider mb-2">Certifications</h4>
-                      <p className="text-sm text-foreground/75 italic">Refer to attached resume</p>
+                      {app.candidate?.certifications && app.candidate.certifications.length > 0 ? (
+                        <ul className="list-disc pl-4 text-sm text-foreground/80 space-y-1">
+                          {app.candidate.certifications.map((c, idx) => <li key={idx}>{c}</li>)}
+                        </ul>
+                      ) : (
+                        <p className="text-sm text-foreground/75 italic">Refer to attached resume</p>
+                      )}
                     </div>
                     <div>
                       <h4 className="text-xs font-bold text-foreground/50 uppercase tracking-wider mb-2">Languages</h4>
-                      <p className="text-sm text-foreground/75 italic">Refer to attached resume</p>
+                      {app.candidate?.languages && app.candidate.languages.length > 0 ? (
+                        <p className="text-sm text-foreground/80">{app.candidate.languages.join(', ')}</p>
+                      ) : (
+                        <p className="text-sm text-foreground/75 italic">Refer to attached resume</p>
+                      )}
                     </div>
                   </div>
+                </div>
+
+                {/* Interview History Card */}
+                <div className="card-soft rounded-3xl p-6 md:p-8 bg-surface/50 border border-border/50 space-y-6">
+                  <h3 className="text-lg font-semibold text-primary border-b border-border/40 pb-3 flex items-center gap-2">
+                    <Calendar size={20} className="text-primary" /> Interview History & Rounds
+                  </h3>
+                  {app.stages && app.stages.length > 0 ? (
+                    <div className="space-y-4">
+                      {app.stages.map((stage, idx) => (
+                        <div key={stage.id || idx} className="p-4 bg-surface-strong/30 rounded-2xl border border-border/40 hover:border-primary/20 transition-all flex flex-col md:flex-row justify-between gap-4">
+                          <div className="space-y-2">
+                            <div className="flex items-center gap-2">
+                              <span className="text-sm font-bold text-foreground">{stage.stage}</span>
+                              <span className="text-xs font-semibold text-foreground/60">({stage.title || 'No Title'})</span>
+                              <span className={`px-2 py-0.5 text-[10px] font-bold uppercase rounded-md ${
+                                stage.status === 'COMPLETED' ? 'bg-emerald-500/15 text-emerald-500' :
+                                stage.status === 'SCHEDULED' ? 'bg-blue-500/15 text-blue-500' :
+                                'bg-amber-500/15 text-amber-500'
+                              }`}>
+                                {stage.status}
+                              </span>
+                            </div>
+                            <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-foreground/75">
+                              <div><span className="font-semibold text-foreground/50">Interviewer:</span> {stage.interviewer_name || 'N/A'}</div>
+                              <div><span className="font-semibold text-foreground/50">Mode:</span> {stage.interview_mode || 'N/A'}</div>
+                              {stage.interview_date && (
+                                <div><span className="font-semibold text-foreground/50">Schedule:</span> {stage.interview_date} {stage.interview_time}</div>
+                              )}
+                              {stage.duration_minutes && (
+                                <div><span className="font-semibold text-foreground/50">Duration:</span> {stage.duration_minutes} Mins</div>
+                              )}
+                            </div>
+                            {stage.feedback && (
+                              <p className="text-xs text-foreground/80 mt-2 bg-surface p-2.5 rounded-xl border border-border/40 italic">
+                                "{stage.feedback}"
+                              </p>
+                            )}
+                          </div>
+                          {stage.meeting_link && (
+                            <div className="shrink-0 flex items-center">
+                              <a 
+                                href={stage.meeting_link} 
+                                target="_blank" 
+                                rel="noopener noreferrer" 
+                                className="w-full md:w-auto btn-primary py-2 px-4 rounded-xl text-xs font-semibold text-center"
+                              >
+                                Join Interview Meeting
+                              </a>
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-sm text-foreground/40 py-4">No scheduled or completed interview rounds for this applicant yet.</p>
+                  )}
                 </div>
 
               </div>
