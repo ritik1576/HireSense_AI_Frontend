@@ -57,6 +57,13 @@ api.interceptors.response.use(
       message: error.message
     });
     
+    if (error.response && error.response.status === 403) {
+      if (window.location.pathname !== '/unauthorized') {
+        window.location.href = '/unauthorized';
+      }
+      return Promise.reject(error);
+    }
+    
     if (error.response && error.response.status === 401 && !originalRequest._retry) {
       // Don't refresh if the request was to refresh-token, login, or register
       if (

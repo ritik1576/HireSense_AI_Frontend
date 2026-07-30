@@ -78,3 +78,25 @@ export const getCandidateDashboard = async () => {
     throw new Error(errorMessage);
   }
 };
+
+export const getDashboardInterviews = async () => {
+  console.log('GET DASHBOARD INTERVIEWS REQUEST - Endpoint: /dashboard/interviews');
+  try {
+    const response = await api.get('/dashboard/interviews');
+    console.log('GET DASHBOARD INTERVIEWS RESPONSE:\n', response.data);
+    return response.data;
+  } catch (error) {
+    if (error.response?.status === 404) {
+      console.log('GET DASHBOARD INTERVIEWS 404 - Falling back to /dashboard/interviews-breakdown');
+      try {
+        const responseBreakdown = await api.get('/dashboard/interviews-breakdown');
+        console.log('GET DASHBOARD INTERVIEWS BREAKDOWN RESPONSE:\n', responseBreakdown.data);
+        return responseBreakdown.data;
+      } catch (fallbackError) {
+        console.error('FALLBACK ERROR:\n', fallbackError.message);
+        throw fallbackError;
+      }
+    }
+    throw error;
+  }
+};

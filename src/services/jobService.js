@@ -101,12 +101,12 @@ export const deleteJob = async (id) => {
  * 
  * @returns {Promise<Array>} List of recruiter's jobs.
  */
-export const getMyJobs = async () => {
-  console.log('GET MY JOBS REQUEST - Endpoint: /jobs/my');
+export const getMyJobs = async (params = {}) => {
+  console.log('GET MY JOBS REQUEST - Endpoint: /jobs/my', params);
   try {
-    const response = await api.get('/jobs/my');
+    const response = await api.get('/jobs/my', { params });
     console.log('GET MY JOBS RESPONSE:\n', response.data);
-    return mapResponse(response);
+    return response;
   } catch (error) {
     const errorMessage = error.response?.data?.message || error.response?.data?.error || error.message || 'Failed to fetch my jobs';
     console.error('GET MY JOBS ERROR:\n', errorMessage, error.response?.data);
