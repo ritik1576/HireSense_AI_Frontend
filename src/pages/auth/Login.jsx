@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { loginUser } from '../services/authService';
-import logo from '../assets/logo_cropped.png';
+import { loginUser } from '../../services/authService';
+import logo from '../../assets/logo_cropped.png';
 import { ArrowRight, Sparkles } from 'lucide-react';
 
 export default function Login() {
@@ -16,16 +16,25 @@ export default function Login() {
     setLoading(true);
     setError(null);
     try {
+      console.log("EMAIL:", email);
+      console.log("PASSWORD:", password);
       const response = await loginUser({ email, password });
+      console.log("LOGIN RESPONSE", response);
       
-      // Attempt to find accessToken based on standard response formats
-      const token = response?.accessToken || response?.data?.accessToken || response?.data?.data?.accessToken || response?.data?.token;
+      const apiData = response?.data || response;
+      const token = apiData?.accessToken;
+      const refreshToken = apiData?.refreshToken;
+      const userData = apiData?.user;
+
+      console.log("ACCESS TOKEN", token);
+      console.log("USER", userData);
       
       if (token) {
         localStorage.setItem('accessToken', token);
+        if (refreshToken) {
+          localStorage.setItem('refreshToken', refreshToken);
+        }
         
-        // Save user information and role
-        const userData = response?.user || response?.data?.user;
         if (userData) {
           localStorage.setItem('user', JSON.stringify(userData));
           const roleName = userData?.role?.name || userData?.role;
@@ -34,24 +43,27 @@ export default function Login() {
           }
         }
         
-        // Redirect based on role
-        const userRole = localStorage.getItem('userRole');
+        const userRole = userData?.role?.name || userData?.role || localStorage.getItem('userRole');
         if (userRole === 'CANDIDATE') {
-          navigate('/candidate-dashboard');
+          navigate('/candidate/dashboard');
+        } else if (userRole === 'ADMIN') {
+          navigate('/admin/dashboard');
+        } else if (userRole === 'RECRUITER') {
+          navigate('/dashboard');
         } else {
           navigate('/dashboard');
         }
       } else {
-        // Fallback for debugging if structure doesn't precisely match
-        if (response && response.user) {
+        if (userData) {
            navigate('/dashboard');
         } else {
            setError("Invalid response from server. Missing access token.");
         }
       }
     } catch (err) {
+      console.error("LOGIN CATCH ERROR", err);
       setError(
-        err.response?.data?.message || err.response?.data?.error || 'Failed to login. Please check your credentials.'
+        err.response?.data?.message || err.response?.data?.error || err.message || 'Failed to login.'
       );
     } finally {
       setLoading(false);
@@ -189,7 +201,7 @@ export default function Login() {
                        <h4 className="text-sm font-semibold text-foreground">AI Insight</h4>
                        <p className="text-xs text-foreground/70 mt-1">Our models analyze over 50+ data points per resume to ensure the perfect candidate match for your roles.</p>
                     </div>
-                 </div>
+                  </div>
               </div>
            </div>
         </div>

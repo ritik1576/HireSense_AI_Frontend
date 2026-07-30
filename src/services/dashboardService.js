@@ -51,3 +51,52 @@ export const getDashboardPerformance = async () => {
     throw error;
   }
 };
+
+/**
+ * Fetch Candidate Dashboard data.
+ * Returns the full dashboard payload (candidate, resume, stats, recommendedJobs, etc.)
+ * NOTE: We intentionally do NOT use mapResponse here because the dashboard response
+ * contains multiple top-level keys (candidate, resume, stats, ...) and mapResponse
+ * would incorrectly extract only the `candidate` key.
+ * 
+ * @returns {Promise<Object>} The full dashboard data object.
+ */
+export const getCandidateDashboard = async () => {
+  console.log('GET CANDIDATE DASHBOARD REQUEST - Endpoint: /candidate/dashboard');
+  try {
+    const response = await api.get('/candidate/dashboard');
+    console.log('GET CANDIDATE DASHBOARD RESPONSE:\n', response.data);
+    // Extract from standard envelope: { success: true, data: { candidate, resume, stats, ... } }
+    const body = response.data;
+    if (body && body.success && body.data) {
+      return body.data;
+    }
+    return body;
+  } catch (error) {
+    const errorMessage = error.response?.data?.message || error.response?.data?.error || error.message || 'Failed to fetch dashboard';
+    console.error('GET CANDIDATE DASHBOARD ERROR:\n', errorMessage, error.response?.data);
+    throw new Error(errorMessage);
+  }
+};
+
+export const getDashboardInterviews = async () => {
+  console.log('GET DASHBOARD INTERVIEWS REQUEST - Endpoint: /dashboard/interviews');
+  try {
+    const response = await api.get('/dashboard/interviews');
+    console.log('GET DASHBOARD INTERVIEWS RESPONSE:\n', response.data);
+    return response.data;
+  } catch (error) {
+    if (error.response?.status === 404) {
+      console.log('GET DASHBOARD INTERVIEWS 404 - Falling back to /dashboard/interviews-breakdown');
+      try {
+        const responseBreakdown = await api.get('/dashboard/interviews-breakdown');
+        console.log('GET DASHBOARD INTERVIEWS BREAKDOWN RESPONSE:\n', responseBreakdown.data);
+        return responseBreakdown.data;
+      } catch (fallbackError) {
+        console.error('FALLBACK ERROR:\n', fallbackError.message);
+        throw fallbackError;
+      }
+    }
+    throw error;
+  }
+};
